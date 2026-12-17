@@ -3,15 +3,17 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ee4d2d">
   <title>QI | Quality Intelligence</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
+
+  <!-- CARREGAMENTO -->
   <div id="boot" class="center">
-    <div class="card">
+    <div class="card auth-card">
       <div class="brand">
         <span class="logo">QI</span>
         <div>
@@ -19,10 +21,12 @@
           <small>Gestão da qualidade operacional</small>
         </div>
       </div>
-      <p>Carregando sistema...</p>
+      <div class="spinner"></div>
+      <p style="text-align:center">Carregando sistema...</p>
     </div>
   </div>
 
+  <!-- LOGIN E CADASTRO -->
   <section id="auth" class="center hidden">
     <div class="card auth-card">
 
@@ -39,7 +43,9 @@
         <button id="tabSignup" type="button">Solicitar cadastro</button>
       </div>
 
+      <!-- LOGIN -->
       <form id="loginForm">
+
         <label>
           E-mail
           <input
@@ -47,8 +53,7 @@
             id="lEmail"
             required
             autocomplete="username"
-            placeholder="Seu e-mail"
-          >
+            placeholder="Digite seu e-mail">
         </label>
 
         <label>
@@ -58,24 +63,26 @@
             id="lPass"
             required
             autocomplete="current-password"
-            placeholder="Sua senha"
-          >
+            placeholder="Digite sua senha">
         </label>
 
         <button
           type="button"
           id="forgotPassword"
-          class="ghost"
-        >
+          class="btn ghost"
+          style="margin-bottom:12px">
           Esqueci minha senha
         </button>
 
         <button class="btn" type="submit">
           Entrar
         </button>
+
       </form>
 
+      <!-- CADASTRO -->
       <form id="signupForm" class="hidden">
+
         <label>
           Nome completo
           <input
@@ -83,56 +90,27 @@
             id="sName"
             required
             minlength="3"
-            placeholder="Seu nome completo"
-          >
+            placeholder="Seu nome completo">
         </label>
 
         <label>
-          E-mail corporativo
-          <input
-            type="email"
-            id="sEmail"
-            required
-            placeholder="Seu e-mail"
-          >
-        </label>
-
-        <label>
-          ID corporativo
+          Identificador corporativo
           <input
             type="text"
             id="sCorp"
             required
             placeholder="Ex.: S031672"
-          >
+            pattern="(S|WM)[A-Za-z0-9]{2,20}">
+          <small>Informe seu identificador corporativo.</small>
         </label>
 
         <label>
-          Setor
-          <select id="sSector" required>
-            <option value="">Selecione seu setor</option>
-            <option value="Qualidade">Qualidade</option>
-            <option value="Expedição">Expedição</option>
-            <option value="Recebimento">Recebimento</option>
-            <option value="Separação">Separação</option>
-            <option value="Treinamento">Treinamento</option>
-            <option value="Onboarding">Onboarding</option>
-            <option value="Atendimento">Atendimento</option>
-            <option value="Outro">Outro</option>
-          </select>
-        </label>
-
-        <label>
-          Perfil solicitado
-          <select id="sRole" required>
-            <option value="">Selecione seu perfil</option>
-            <option value="ps">PS</option>
-            <option value="tl">TL</option>
-            <option value="rep">REP</option>
-            <option value="gestor">Gestor</option>
-            <option value="qualidade">Qualidade</option>
-            <option value="administrador">Administrador</option>
-          </select>
+          E-mail
+          <input
+            type="email"
+            id="sEmail"
+            required
+            placeholder="Seu e-mail">
         </label>
 
         <label>
@@ -143,21 +121,48 @@
             required
             minlength="8"
             autocomplete="new-password"
-            placeholder="Mínimo de 8 caracteres"
-          >
+            placeholder="Mínimo de 8 caracteres">
+        </label>
+
+        <label>
+          Setor
+          <input
+            type="text"
+            id="sSector"
+            list="sectors"
+            required
+            placeholder="Selecione ou digite seu setor">
+          <datalist id="sectors"></datalist>
+        </label>
+
+        <label>
+          Função solicitada
+          <select id="sRole" required>
+            <option value="ps">PS (Problem Solver)</option>
+            <option value="tl">TL (Team Leader)</option>
+            <option value="rep">REP</option>
+            <option value="gestor">Gestor</option>
+            <option value="qualidade">Qualidade</option>
+            <option value="administrador">Administrador</option>
+          </select>
+          <small>Sua solicitação será analisada por um administrador.</small>
         </label>
 
         <button class="btn" type="submit">
-          Solicitar cadastro
+          Enviar solicitação
         </button>
+
       </form>
 
       <p id="authMsg" class="msg" role="alert"></p>
+
     </div>
   </section>
 
+  <!-- BLOQUEIO / RECUPERAÇÃO -->
   <section id="gate" class="center hidden">
     <div class="card auth-card">
+
       <div class="brand">
         <span class="logo">QI</span>
         <div>
@@ -172,40 +177,63 @@
       <button class="btn ghost" id="gateOut" type="button">
         Sair
       </button>
+
     </div>
   </section>
 
-  <section id="app" class="hidden">
-    <header class="topbar">
+  <!-- SISTEMA -->
+  <div id="app" class="hidden">
+
+    <aside id="side">
+
       <div class="brand">
         <span class="logo">QI</span>
-        <div>
-          <b>Quality Intelligence</b>
-          <small>Gestão da qualidade operacional</small>
-        </div>
+        <b>Quality Intelligence</b>
       </div>
 
-      <button id="menuBtn" type="button" class="ghost">
-        Menu
-      </button>
-    </header>
+      <nav id="nav"></nav>
 
-    <aside id="sidebar" class="sidebar">
-      <div id="userInfo"></div>
-      <nav id="menu"></nav>
-      <button id="logout" type="button" class="btn ghost">
-        Sair
-      </button>
+      <div class="me">
+        <div id="meName"></div>
+        <small id="meRole"></small>
+
+        <button class="btn ghost" id="logout" type="button">
+          Sair
+        </button>
+      </div>
+
     </aside>
 
-    <main id="content">
-      <div id="dashboard"></div>
-      <div id="moduleContent"></div>
-    </main>
-  </section>
+    <main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <header>
+        <button
+          id="menuBtn"
+          class="ghost-icon"
+          type="button"
+          aria-label="Abrir menu">
+          ☰
+        </button>
+
+        <h1 id="pageTitle">Dashboard</h1>
+      </header>
+
+      <div id="view" class="view"></div>
+
+    </main>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- BIBLIOTECA SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+  <!-- CONFIGURAÇÃO -->
   <script src="./config.js"></script>
+
+  <!-- APLICAÇÃO -->
   <script type="module" src="./app.js"></script>
+
 </body>
 </html>
