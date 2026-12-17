@@ -1,10 +1,10 @@
 
 import { MODULES } from "./registry.js";
 
-const CONFIG = window.QI_CONFIG;
+const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
 
-const ROLE_NAMES = {
+const ROLE = {
   ps: "PS",
   tl: "TL",
   rep: "REP",
@@ -13,20 +13,18 @@ const ROLE_NAMES = {
   administrador: "Administrador"
 };
 
-let supabaseClient;
-let context = null;
+let sb = null;
+let ctx = null;
 let currentUserId = null;
 
-function showScreen(screenId) {
-  ["boot", "auth", "gate", "app"].forEach((id) => {
-    const element = $("#" + id);
-    if (element) {
-      element.classList.toggle("hidden", id !== screenId);
-    }
+function show(id) {
+  ["boot", "auth", "gate", "app"].forEach((screen) => {
+    const element = $("#" + screen);
+    if (element) element.classList.toggle("hidden", screen !== id);
   });
 }
 
-function showMessage(message, success = false) {
+function msg(message, success = false) {
   const element = $("#authMsg");
   if (!element) return;
 
@@ -41,71 +39,76 @@ function toast(message) {
   element.textContent = message;
   element.classList.add("on");
 
-  setTimeout(() => {
-    element.classList.remove("on");
-  }, 3500);
+  setTimeout(() => element.classList.remove("on"), 3500);
 }
 
-function setGate(title, message) {
+function showGate(title, message) {
   $("#gateTitle").textContent = title;
   $("#gateText").textContent = message;
-  showScreen("gate");
+  show("gate");
 }
 
 function changeTab(login) {
-  $("#loginForm")?.classList.toggle("hidden", !login);
-  $("#signupForm")?.classList.toggle("hidden", login);
-
-  $("#tabLogin")?.classList.toggle("on", login);
-  $("#tabSignup")?.classList.toggle("on", !login);
-
-  showMessage("");
+  $("#loginForm").classList.toggle("hidden", !login);
+  $("#signupForm").classList.toggle("hidden", login);
+  $("#tabLogin").classList.toggle("on", login);
+  $("#tabSignup").classList.toggle("on", !login);
+  msg("");
 }
 
-function initialize() {
-  if (!CONFIG || !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) {
-    showScreen("boot");
-    $("#boot").innerHTML = `
-      <div class="card auth-card">
-        <h2>Configuração pendente</h2>
-        <p>Verifique os dados de conexão no arquivo config.js.</p>
-      </div>
-    `;
+function setup() {
+  if (!C?.SUPABASE_URL || !C?.SUPABASE_ANON_KEY) {
+    showGate(
+      "Configuração pendente",
+      "Verifique as configurações de conexão do Supabase."
+    );
     return;
   }
 
   if (!window.supabase?.createClient) {
-    showScreen("boot");
-    $("#boot").textContent = "Não foi possível carregar o Supabase.";
+    showGate(
+      "Erro de conexão",
+      "Não foi possível carregar a biblioteca do Supabase."
+    );
     return;
   }
 
-  supabaseClient = window.supabase.createClient(
-    CONFIG.SUPABASE_URL,
-    CONFIG.SUPABASE_ANON_KEY
+  sb = window.supabase.createClient(
+    C.SUPABASE_URL,
+    C.SUPABASE_ANON_KEY
   );
 
-  loadSectors();
-  setupForms();
-  setupNavigation();
-  setupAuthentication();
-}
-
-function loadSectors() {
-  const field = $("#sectors");
-  if (!field || !Array.isArray(CONFIG.SECTORS)) return;
-
-  field.innerHTML = CONFIG.SECTORS
+  $("#sectors").innerHTML = (C.SECTORS || [])
     .map((sector) => `<option value="${sector}">`)
     .join("");
-}
 
-function setupForms() {
-  $("#tabLogin")?.addEventListener("click", () => changeTab(true));
-  $("#tabSignup")?.addEventListener("click", () => changeTab(false));
+  $("#tabLogin").addEventListener("click", () => changeTab(true));
+  $("#tabSignup").addEventListener("click", () => changeTab(false));
 
-  $("#loginForm")?.addEventListener("submit", login);
-  $("#signupForm")?.addEventListener("submit", signup);
+  $("#loginForm").addEventListener("submit", login);
+  $("#signupForm").addEventListener("submit", signup);
+
+  $("#logout").addEventListener("click", logout);
+  $("#gateOut").addEventListener("click", logout);
+
+  $("#menuBtn").addEventListener("click", () => {
+    $("#side").classList.toggle("open");
+  });
+
+  window.addEventListener("hashchange", route);
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => start(session), 0);
+  });
+
+  sb.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      show("auth");
+      return;
+    }
+
+    start(data.session);
+  });
 }
 
 async function login(event) {
@@ -115,21 +118,19 @@ async function login(event) {
   const password = $("#lPass").value;
 
   if (!email || !password) {
-    showMessage("Preencha o e-mail e a senha.");
+    msg("Preencha seu e-mail e sua senha.");
     return;
   }
 
-  showMessage("Entrando...", true);
+  msg("Entrando...", true);
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
+  const { error } = await sb.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-    showMessage(
-      "Não foi possível entrar. Verifique o e-mail, a senha e a confirmação do cadastro."
-    );
+    msg("E-mail ou senha incorretos, ou e-mail ainda não confirmado.");
   }
 }
 
@@ -137,25 +138,25 @@ async function signup(event) {
   event.preventDefault();
 
   const fullName = $("#sName").value.trim();
+  const corpId = $("#sCorp").value.trim();
   const email = $("#sEmail").value.trim();
   const password = $("#sPass").value;
-  const corpId = $("#sCorp").value.trim();
   const sector = $("#sSector").value.trim();
   const requestedRole = $("#sRole").value;
 
-  if (!fullName || !email || !password || !corpId || !sector || !requestedRole) {
-    showMessage("Preencha todos os campos do cadastro.");
+  if (!fullName || !corpId || !email || !password || !sector || !requestedRole) {
+    msg("Preencha todos os campos.");
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("A senha precisa ter pelo menos 6 caracteres.");
+  if (password.length < 8) {
+    msg("A senha precisa ter pelo menos 8 caracteres.");
     return;
   }
 
-  showMessage("Enviando solicitação...", true);
+  msg("Enviando solicitação...", true);
 
-  const { data, error } = await supabaseClient.auth.signUp({
+  const { data, error } = await sb.auth.signUp({
     email,
     password,
     options: {
@@ -171,210 +172,161 @@ async function signup(event) {
   });
 
   if (error) {
-    const errorText = error.message || "";
-
-    if (/duplicate|unique|already registered/i.test(errorText)) {
-      showMessage("Este e-mail já está cadastrado.");
+    if (/duplicate|unique|already registered/i.test(error.message)) {
+      msg("Este e-mail já está cadastrado.");
     } else {
-      showMessage("Erro no cadastro: " + errorText);
+      msg("Erro no cadastro: " + error.message);
     }
-
     return;
   }
 
-  if (data?.session) {
-    showMessage("Cadastro realizado. Verificando seu perfil...", true);
-    await startApplication(data.session);
+  if (data.session) {
+    msg("Cadastro recebido. Verificando seu acesso...", true);
+    await start(data.session);
     return;
   }
 
   changeTab(true);
-  showMessage(
-    "Cadastro enviado! Confirme seu e-mail e aguarde a aprovação do administrador.",
+  msg(
+    "Solicitação enviada! Confirme seu e-mail e aguarde a aprovação.",
     true
   );
 }
 
-function setupNavigation() {
-  $("#logout")?.addEventListener("click", logout);
-  $("#gateOut")?.addEventListener("click", logout);
-
-  $("#menuBtn")?.addEventListener("click", () => {
-    $("#side")?.classList.toggle("open");
-  });
-
-  window.addEventListener("hashchange", renderRoute);
-}
-
 async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
+  if (!sb) return;
+
+  const { error } = await sb.auth.signOut();
 
   if (error) {
     toast("Não foi possível sair da conta.");
   }
 }
 
-function setupAuthentication() {
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    setTimeout(() => {
-      startApplication(session);
-    }, 0);
-  });
-
-  supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      showScreen("auth");
-      return;
-    }
-
-    startApplication(data.session);
-  });
-}
-
 async function findProfile(userId) {
-  // Primeiro tenta localizar o perfil pelo campo id.
-  const firstResult = await supabaseClient
+  const first = await sb
     .from("profiles")
     .select("*")
     .eq("id", userId)
     .maybeSingle();
 
-  if (firstResult.data) {
-    return firstResult;
-  }
+  if (first.data) return first;
 
-  // Se não encontrou, tenta pelo campo uid.
-  const secondResult = await supabaseClient
+  const second = await sb
     .from("profiles")
     .select("*")
     .eq("uid", userId)
     .maybeSingle();
 
-  if (secondResult.data) {
-    return secondResult;
-  }
+  if (second.data) return second;
 
   return {
     data: null,
-    error: secondResult.error || firstResult.error
+    error: second.error || first.error
   };
 }
 
-async function startApplication(session) {
+async function start(session) {
   if (!session) {
-    context = null;
+    ctx = null;
     currentUserId = null;
-    showScreen("auth");
+    show("auth");
     return;
   }
 
   const userId = session.user.id;
 
-  // Evita consultas repetidas para o mesmo usuário.
-  if (currentUserId === userId && context) {
-    showScreen("app");
+  if (currentUserId === userId && ctx) {
+    show("app");
     return;
   }
 
   currentUserId = userId;
-  showScreen("boot");
+  show("boot");
 
   const { data: profile, error } = await findProfile(userId);
 
   if (error || !profile) {
-    context = null;
+    ctx = null;
+    currentUserId = null;
 
-    setGate(
+    showGate(
       "Perfil não encontrado",
-      "Sua conta existe, mas não encontramos um perfil vinculado a ela. Verifique o cadastro ou solicite ajuda ao administrador."
+      "Sua conta existe, mas não encontramos um perfil vinculado. Procure um administrador."
     );
-
     return;
   }
 
   const status = String(profile.status || "").toLowerCase();
 
-  if (status === "pendente" || status === "aguardando") {
-    context = null;
-
-    setGate(
+  if (["pendente", "aguardando"].includes(status)) {
+    ctx = null;
+    showGate(
       "Cadastro em análise",
       "Sua solicitação foi recebida e aguarda aprovação de um administrador."
     );
-
     return;
   }
 
   if (status === "recusado") {
-    context = null;
-
-    setGate(
+    ctx = null;
+    showGate(
       "Solicitação recusada",
       "Seu cadastro não foi aprovado. Procure um administrador."
     );
-
     return;
   }
 
-  if (status === "suspenso" || status === "inativo") {
-    context = null;
-
-    setGate(
-      "Acesso indisponível",
+  if (["suspenso", "inativo"].includes(status)) {
+    ctx = null;
+    showGate(
+      "Acesso suspenso",
       "Seu acesso está suspenso ou inativo. Procure um administrador."
     );
-
     return;
   }
 
   if (!profile.role) {
-    context = null;
-
-    setGate(
-      "Permissão não definida",
-      "Seu perfil ainda não possui uma função atribuída. Procure um administrador."
+    ctx = null;
+    showGate(
+      "Função não definida",
+      "Seu perfil ainda não possui uma função atribuída."
     );
-
     return;
   }
 
-  context = {
-    sb: supabaseClient,
+  ctx = {
+    sb,
     profile,
     toast
   };
 
-  const name = profile.full_name || session.user.email || "Usuário";
-  const role = ROLE_NAMES[profile.role] || profile.role;
-  const sector = profile.sector || "Setor não informado";
+  $("#meName").textContent =
+    profile.full_name || session.user.email || "Usuário";
 
-  $("#meName").textContent = name;
-  $("#meRole").textContent = `${role} · ${sector}`;
+  $("#meRole").textContent =
+    `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
 
   buildMenu();
-  showScreen("app");
-  renderRoute();
+  show("app");
+  route();
 }
 
-function getAllowedModules() {
-  if (!context) return [];
+function allowedModules() {
+  if (!ctx) return [];
 
-  return MODULES.filter((module) => {
-    return !module.roles || module.roles.includes(context.profile.role);
-  });
+  return MODULES.filter(
+    (module) =>
+      !module.roles || module.roles.includes(ctx.profile.role)
+  );
 }
 
 function buildMenu() {
-  const navigation = $("#nav");
-  if (!navigation) return;
+  const nav = $("#nav");
+  nav.innerHTML = "";
 
-  navigation.innerHTML = "";
-
-  const modules = getAllowedModules();
-
-  modules.forEach((module) => {
+  allowedModules().forEach((module) => {
     const link = document.createElement("a");
-
     link.href = "#/" + module.id;
     link.dataset.id = module.id;
 
@@ -385,33 +337,27 @@ function buildMenu() {
     title.textContent = module.title || module.id;
 
     link.append(icon, title);
-    navigation.appendChild(link);
+    nav.appendChild(link);
   });
 }
 
-async function renderRoute() {
-  if (!context) return;
+async function route() {
+  if (!ctx) return;
 
-  const modules = getAllowedModules();
+  const modules = allowedModules();
 
   if (!modules.length) {
-    $("#view").innerHTML = `
-      <div class="empty">
-        <h3>Nenhum módulo disponível</h3>
-        <p>Seu perfil ainda não possui módulos liberados.</p>
-      </div>
-    `;
+    $("#view").innerHTML =
+      "<div class='empty'><h3>Nenhum módulo disponível</h3><p>Seu perfil ainda não possui módulos liberados.</p></div>";
     return;
   }
 
-  const selectedModule = modules.find(
-    (module) => "#/" + module.id === window.location.hash
-  );
+  const module =
+    modules.find((item) => "#/" + item.id === location.hash) ||
+    modules[0];
 
-  const module = selectedModule || modules[0];
-
-  if (!selectedModule) {
-    window.history.replaceState(null, "", "#/" + module.id);
+  if (location.hash !== "#/" + module.id) {
+    history.replaceState(null, "", "#/" + module.id);
   }
 
   document.querySelectorAll("#nav a").forEach((link) => {
@@ -419,10 +365,9 @@ async function renderRoute() {
   });
 
   $("#pageTitle").textContent = module.title || module.id;
-  $("#side")?.classList.remove("open");
+  $("#side").classList.remove("open");
 
   const view = $("#view");
-
   view.classList.remove("in");
   view.innerHTML = '<div class="spinner"></div>';
 
@@ -430,8 +375,8 @@ async function renderRoute() {
     let renderFunction = module.render;
 
     if (module.load) {
-      const loadedModule = await module.load();
-      renderFunction = loadedModule.render;
+      const loaded = await module.load();
+      renderFunction = loaded.render;
     }
 
     if (typeof renderFunction !== "function") {
@@ -439,22 +384,16 @@ async function renderRoute() {
     }
 
     view.innerHTML = "";
-    await renderFunction(view, context);
+    await renderFunction(view, ctx);
   } catch (error) {
-    view.innerHTML = `
-      <div class="empty">
-        <h3>Erro ao carregar o módulo</h3>
-        <p></p>
-      </div>
-    `;
+    view.innerHTML =
+      "<div class='empty'><h3>Erro ao carregar</h3><p></p></div>";
 
     view.querySelector("p").textContent =
       error.message || "Erro inesperado.";
   }
 
-  requestAnimationFrame(() => {
-    view.classList.add("in");
-  });
+  requestAnimationFrame(() => view.classList.add("in"));
 }
 
-initialize();
+setup();
