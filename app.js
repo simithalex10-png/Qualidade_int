@@ -88,6 +88,12 @@ function setup() {
   $("#loginForm").addEventListener("submit", login);
   $("#signupForm").addEventListener("submit", signup);
 
+  const forgotButton = $("#forgotPassword");
+
+  if (forgotButton) {
+    forgotButton.addEventListener("click", forgotPassword);
+  }
+
   $("#logout").addEventListener("click", logout);
   $("#gateOut").addEventListener("click", logout);
 
@@ -97,7 +103,12 @@ function setup() {
 
   window.addEventListener("hashchange", route);
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      setTimeout(() => showPasswordChange(), 0);
+      return;
+    }
+
     setTimeout(() => start(session), 0);
   });
 
@@ -132,6 +143,115 @@ async function login(event) {
   if (error) {
     msg("E-mail ou senha incorretos, ou e-mail ainda não confirmado.");
   }
+}
+
+async function forgotPassword() {
+  const email = $("#lEmail").value.trim();
+
+  if (!email) {
+    msg("Digite seu e-mail no campo acima para recuperar a senha.");
+    $("#lEmail").focus();
+    return;
+  }
+
+  msg("Enviando link de recuperação...", true);
+
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://simithalex10-png.github.io/Qualidade_int/"
+  });
+
+  if (error) {
+    msg("Erro ao solicitar recuperação: " + error.message);
+    return;
+  }
+
+  msg(
+    "Solicitação enviada! Verifique seu e-mail e a caixa de spam.",
+    true
+  );
+}
+
+function showPasswordChange() {
+  show("gate");
+
+  $("#gateTitle").textContent = "Criar nova senha";
+  $("#gateText").textContent =
+    "Digite sua nova senha para recuperar o acesso.";
+
+  const card = $("#gate").querySelector(".card");
+
+  let form = $("#passwordRecoveryForm");
+
+  if (!form) {
+    form = document.createElement("form");
+    form.id = "passwordRecoveryForm";
+
+    const label = document.createElement("label");
+    label.textContent = "Nova senha";
+
+    const input = document.createElement("input");
+    input.type = "password";
+    input.id = "newPassword";
+    input.minLength = 8;
+    input.required = true;
+    input.autocomplete = "new-password";
+
+    label.appendChild(input);
+
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "btn";
+    button.textContent = "Salvar nova senha";
+
+    const feedback = document.createElement("p");
+    feedback.id = "recoveryMsg";
+    feedback.className = "msg";
+    feedback.setAttribute("role", "alert");
+
+    form.append(label, button, feedback);
+    card.appendChild(form);
+
+    form.addEventListener("submit", updatePassword);
+  }
+
+  form.reset();
+  form.classList.remove("hidden");
+}
+
+async function updatePassword(event) {
+  event.preventDefault();
+
+  const password = $("#newPassword").value;
+  const feedback = $("#recoveryMsg");
+
+  if (password.length < 8) {
+    feedback.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+    feedback.className = "msg err";
+    return;
+  }
+
+  feedback.textContent = "Salvando nova senha...";
+  feedback.className = "msg ok";
+
+  const { error } = await sb.auth.updateUser({
+    password
+  });
+
+  if (error) {
+    feedback.textContent = "Erro ao atualizar senha: " + error.message;
+    feedback.className = "msg err";
+    return;
+  }
+
+  $("#passwordRecoveryForm").classList.add("hidden");
+
+  feedback.textContent = "Senha atualizada com sucesso!";
+  feedback.className = "msg ok";
+
+  await sb.auth.signOut();
+  show("auth");
+  changeTab(true);
+  msg("Senha alterada! Entre com sua nova senha.", true);
 }
 
 async function signup(event) {
