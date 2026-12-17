@@ -4,6 +4,8 @@ import { MODULES } from "./registry.js";
 const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
 
+const SITE_URL = "https://simithalex10-png.github.io/Qualidade_int/";
+
 const ROLE = {
   ps: "PS",
   tl: "TL",
@@ -16,11 +18,15 @@ const ROLE = {
 let sb = null;
 let ctx = null;
 let currentUserId = null;
+let recoveryMode = false;
+let starting = false;
 
 function show(id) {
   ["boot", "auth", "gate", "app"].forEach((screen) => {
     const element = $("#" + screen);
-    if (element) element.classList.toggle("hidden", screen !== id);
+    if (element) {
+      element.classList.toggle("hidden", screen !== id);
+    }
   });
 }
 
@@ -57,69 +63,97 @@ function changeTab(login) {
 }
 
 function setup() {
-  if (!C?.SUPABASE_URL || !C?.SUPABASE_ANON_KEY) {
-    showGate(
-      "Configuração pendente",
-      "Verifique as configurações de conexão do Supabase."
-    );
-    return;
-  }
-
-  if (!window.supabase?.createClient) {
-    showGate(
-      "Erro de conexão",
-      "Não foi possível carregar a biblioteca do Supabase."
-    );
-    return;
-  }
-
-  sb = window.supabase.createClient(
-    C.SUPABASE_URL,
-    C.SUPABASE_ANON_KEY
-  );
-
-  $("#sectors").innerHTML = (C.SECTORS || [])
-    .map((sector) => `<option value="${sector}">`)
-    .join("");
-
-  $("#tabLogin").addEventListener("click", () => changeTab(true));
-  $("#tabSignup").addEventListener("click", () => changeTab(false));
-
-  $("#loginForm").addEventListener("submit", login);
-  $("#signupForm").addEventListener("submit", signup);
-
-  const forgotButton = $("#forgotPassword");
-
-  if (forgotButton) {
-    forgotButton.addEventListener("click", forgotPassword);
-  }
-
-  $("#logout").addEventListener("click", logout);
-  $("#gateOut").addEventListener("click", logout);
-
-  $("#menuBtn").addEventListener("click", () => {
-    $("#side").classList.toggle("open");
-  });
-
-  window.addEventListener("hashchange", route);
-
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      setTimeout(() => showPasswordChange(), 0);
+  try {
+    if (!C?.SUPABASE_URL || !C?.SUPABASE_ANON_KEY) {
+      showGate(
+        "Configuração pendente",
+        "Verifique as configurações de conexão do Supabase."
+      );
       return;
     }
 
-    setTimeout(() => start(session), 0);
-  });
-
-  sb.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      show("auth");
+    if (!window.supabase?.createClient) {
+      showGate(
+        "Erro de conexão",
+        "A biblioteca do Supabase não foi carregada. Atualize a página."
+      );
       return;
     }
 
-    start(data.session);
-  });
+    sb = window.supabase.createClient(
+      C.SUPABASE_URL,
+      C.SUPABASE_ANON_KEY
+    );
+
+    const sectors = $("#sectors");
+
+    if (sectors) {
+      sectors.innerHTML = (C.SECTORS || [])
+        .map((sector) => {
+          const option = document.createElement("option");
+          option.value = sector;
+          return option.outerHTML;
+        })
+        .join("");
+    }
+
+    $("#tabLogin").addEventListener("click", () => changeTab(true));
+    $("#tabSignup").addEventListener("click", () => changeTab(false));
+
+    $("#loginForm").addEventListener("submit", login);
+    $("#signupForm").addEventListener("submit", signup);
+
+    $("#forgotPassword").addEventListener("click", forgotPassword);
+    $("#logout").addEventListener("click", logout);
+    $("#gateOut").addEventListener("click", logout);
+
+    $("#menuBtn").addEventListener("click", () => {
+      $("#side").classList.toggle("open");
+    });
+
+    window.addEventListener("hashchange", route);
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryMode = true;
+        setTimeout(() => showPasswordChange(), 0);
+        return;
+      }
+
+      if (recoveryMode) return;
+
+      if (event === "SIGNED_OUT") {
+        ctx = null;
+        currentUserId = null;
+        show("auth");
+        return;
+      }
+
+      setTimeout(() => {
+        if (!recoveryMode) start(session);
+      }, 0);
+    });
+
+    sb.auth.getSession().then(({ data, error }) => {
+      if (recoveryMode) return;
+
+      if (error) {
+        show("auth");
+        msg("Não foi possível verificar sua sessão. Entre novamente.");
+        return;
+      }
+
+      start(data?.session || null);
+    });
+
+  } catch (error) {
+    console.error("Erro na inicialização:", error);
+
+    showGate(
+      "Erro ao iniciar o QI",
+      error.message || "Não foi possível iniciar o sistema."
+    );
+  }
 }
 
 async function login(event) {
@@ -141,7 +175,7 @@ async function login(event) {
   });
 
   if (error) {
-    msg("E-mail ou senha incorretos, ou e-mail ainda não confirmado.");
+    msg("Não foi possível entrar: " + error.message);
   }
 }
 
@@ -157,7 +191,7 @@ async function forgotPassword() {
   msg("Enviando link de recuperação...", true);
 
   const { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://simithalex10-png.github.io/Qualidade_int/"
+    redirectTo: SITE_URL
   });
 
   if (error) {
@@ -172,6 +206,7 @@ async function forgotPassword() {
 }
 
 function showPasswordChange() {
+  recoveryMode = true;
   show("gate");
 
   $("#gateTitle").textContent = "Criar nova senha";
@@ -195,6 +230,7 @@ function showPasswordChange() {
     input.minLength = 8;
     input.required = true;
     input.autocomplete = "new-password";
+    input.placeholder = "Mínimo de 8 caracteres";
 
     label.appendChild(input);
 
@@ -225,7 +261,8 @@ async function updatePassword(event) {
   const feedback = $("#recoveryMsg");
 
   if (password.length < 8) {
-    feedback.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+    feedback.textContent =
+      "A senha precisa ter pelo menos 8 caracteres.";
     feedback.className = "msg err";
     return;
   }
@@ -238,17 +275,21 @@ async function updatePassword(event) {
   });
 
   if (error) {
-    feedback.textContent = "Erro ao atualizar senha: " + error.message;
+    feedback.textContent =
+      "Erro ao atualizar senha: " + error.message;
     feedback.className = "msg err";
     return;
   }
 
-  $("#passwordRecoveryForm").classList.add("hidden");
+  recoveryMode = false;
 
   feedback.textContent = "Senha atualizada com sucesso!";
   feedback.className = "msg ok";
 
   await sb.auth.signOut();
+
+  $("#passwordRecoveryForm").classList.add("hidden");
+
   show("auth");
   changeTab(true);
   msg("Senha alterada! Entre com sua nova senha.", true);
@@ -264,7 +305,14 @@ async function signup(event) {
   const sector = $("#sSector").value.trim();
   const requestedRole = $("#sRole").value;
 
-  if (!fullName || !corpId || !email || !password || !sector || !requestedRole) {
+  if (
+    !fullName ||
+    !corpId ||
+    !email ||
+    !password ||
+    !sector ||
+    !requestedRole
+  ) {
     msg("Preencha todos os campos.");
     return;
   }
@@ -274,14 +322,18 @@ async function signup(event) {
     return;
   }
 
+  if (!/^(S|WM)[A-Za-z0-9]{2,20}$/i.test(corpId)) {
+    msg("O identificador corporativo deve começar com S ou WM.");
+    return;
+  }
+
   msg("Enviando solicitação...", true);
 
   const { data, error } = await sb.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo:
-        "https://simithalex10-png.github.io/Qualidade_int/",
+      emailRedirectTo: SITE_URL,
       data: {
         full_name: fullName,
         corp_id: corpId,
@@ -293,7 +345,7 @@ async function signup(event) {
 
   if (error) {
     if (/duplicate|unique|already registered/i.test(error.message)) {
-      msg("Este e-mail já está cadastrado.");
+      msg("Este e-mail ou identificador já está cadastrado.");
     } else {
       msg("Erro no cadastro: " + error.message);
     }
@@ -324,29 +376,16 @@ async function logout() {
 }
 
 async function findProfile(userId) {
-  const first = await sb
+  return await sb
     .from("profiles")
     .select("*")
     .eq("id", userId)
     .maybeSingle();
-
-  if (first.data) return first;
-
-  const second = await sb
-    .from("profiles")
-    .select("*")
-    .eq("uid", userId)
-    .maybeSingle();
-
-  if (second.data) return second;
-
-  return {
-    data: null,
-    error: second.error || first.error
-  };
 }
 
 async function start(session) {
+  if (recoveryMode || starting) return;
+
   if (!session) {
     ctx = null;
     currentUserId = null;
@@ -361,75 +400,100 @@ async function start(session) {
     return;
   }
 
+  starting = true;
   currentUserId = userId;
   show("boot");
 
-  const { data: profile, error } = await findProfile(userId);
+  try {
+    const { data: profile, error } = await findProfile(userId);
 
-  if (error || !profile) {
+    if (error || !profile) {
+      ctx = null;
+      currentUserId = null;
+
+      showGate(
+        "Perfil não encontrado",
+        "Sua conta existe, mas não encontramos um perfil vinculado. Procure um administrador."
+      );
+      return;
+    }
+
+    const status = String(profile.status || "").toLowerCase();
+
+    if (["pendente", "aguardando"].includes(status)) {
+      ctx = null;
+      showGate(
+        "Cadastro em análise",
+        "Sua solicitação foi recebida e aguarda aprovação de um administrador."
+      );
+      return;
+    }
+
+    if (status === "recusado") {
+      ctx = null;
+      showGate(
+        "Solicitação recusada",
+        "Seu cadastro não foi aprovado. Procure um administrador."
+      );
+      return;
+    }
+
+    if (["suspenso", "inativo"].includes(status)) {
+      ctx = null;
+      showGate(
+        "Acesso suspenso",
+        "Seu acesso está suspenso ou inativo. Procure um administrador."
+      );
+      return;
+    }
+
+    if (status !== "ativo") {
+      ctx = null;
+      showGate(
+        "Acesso não liberado",
+        "O status do seu cadastro não permite entrar no sistema."
+      );
+      return;
+    }
+
+    if (!profile.role) {
+      ctx = null;
+      showGate(
+        "Função não definida",
+        "Seu perfil ainda não possui uma função atribuída."
+      );
+      return;
+    }
+
+    ctx = {
+      sb,
+      profile,
+      toast
+    };
+
+    $("#meName").textContent =
+      profile.full_name || session.user.email || "Usuário";
+
+    $("#meRole").textContent =
+      `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
+
+    buildMenu();
+    show("app");
+    await route();
+
+  } catch (error) {
+    console.error("Erro ao carregar perfil:", error);
+
     ctx = null;
-    currentUserId = null;
 
     showGate(
-      "Perfil não encontrado",
-      "Sua conta existe, mas não encontramos um perfil vinculado. Procure um administrador."
+      "Erro ao carregar perfil",
+      error.message || "Não foi possível consultar seu perfil."
     );
-    return;
+
+  } finally {
+    starting = false;
   }
-
-  const status = String(profile.status || "").toLowerCase();
-
-  if (["pendente", "aguardando"].includes(status)) {
-    ctx = null;
-    showGate(
-      "Cadastro em análise",
-      "Sua solicitação foi recebida e aguarda aprovação de um administrador."
-    );
-    return;
-  }
-
-  if (status === "recusado") {
-    ctx = null;
-    showGate(
-      "Solicitação recusada",
-      "Seu cadastro não foi aprovado. Procure um administrador."
-    );
-    return;
-  }
-
-  if (["suspenso", "inativo"].includes(status)) {
-    ctx = null;
-    showGate(
-      "Acesso suspenso",
-      "Seu acesso está suspenso ou inativo. Procure um administrador."
-    );
-    return;
-  }
-
-  if (!profile.role) {
-    ctx = null;
-    showGate(
-      "Função não definida",
-      "Seu perfil ainda não possui uma função atribuída."
-    );
-    return;
-  }
-
-  ctx = {
-    sb,
-    profile,
-    toast
-  };
-
-  $("#meName").textContent =
-    profile.full_name || session.user.email || "Usuário";
-
-  $("#meRole").textContent =
-    `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
-
-  buildMenu();
-  show("app");
-  route();
 }
 
 function allowedModules() {
@@ -447,6 +511,7 @@ function buildMenu() {
 
   allowedModules().forEach((module) => {
     const link = document.createElement("a");
+
     link.href = "#/" + module.id;
     link.dataset.id = module.id;
 
@@ -488,6 +553,7 @@ async function route() {
   $("#side").classList.remove("open");
 
   const view = $("#view");
+
   view.classList.remove("in");
   view.innerHTML = '<div class="spinner"></div>';
 
@@ -505,7 +571,10 @@ async function route() {
 
     view.innerHTML = "";
     await renderFunction(view, ctx);
+
   } catch (error) {
+    console.error("Erro no módulo:", error);
+
     view.innerHTML =
       "<div class='empty'><h3>Erro ao carregar</h3><p></p></div>";
 
