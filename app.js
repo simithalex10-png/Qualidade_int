@@ -20,7 +20,41 @@ $("#loginForm").onsubmit = async (e) => { e.preventDefault(); msg("Entrando…",
   const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
   if (error) msg("E-mail ou senha incorretos, ou e-mail ainda não confirmado."); };
 
-$("#signupForm").onsubmit = async (e) => { e.preventDefault(); msg("Enviando…", true);
+$("#signupForm").onsubmit = async (e) => {
+  e.preventDefault();
+  msg("Enviando…", true);
+
+  const { data, error } = await sb.auth.signUp({
+    email: $("#sEmail").value.trim(),
+    password: $("#sPass").value,
+    options: {
+      emailRedirectTo:
+        "https://simithalex10-png.github.io/Qualidade_int/",
+      data: {
+        full_name: $("#sName").value.trim(),
+        corp_id: $("#sCorp").value.trim(),
+        sector: $("#sSector").value.trim(),
+        requested_role: $("#sRole").value
+      }
+    }
+  });
+
+  if (error) {
+    return msg(
+      /duplicate|unique|already/i.test(error.message)
+        ? "Este e-mail ou identificador já está cadastrado."
+        : "Não foi possível cadastrar: " + error.message
+    );
+  }
+
+  if (!data.session) {
+    tab(true);
+    msg(
+      "Solicitação enviada. Confirme seu e-mail e aguarde a aprovação do administrador.",
+      true
+    );
+  }
+};
   const { data, error } = await sb.auth.signUp({ email: $("#sEmail").value.trim(), password: $("#sPass").value,
     options: { data: { full_name: $("#sName").value.trim(), corp_id: $("#sCorp").value.trim(),
       sector: $("#sSector").value.trim(), requested_role: $("#sRole").value } } });
