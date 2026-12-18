@@ -25,9 +25,9 @@ const fields = {
   ]
 };
 const tableTitles = {occurrences:"Ocorrências",action_plans:"Planos de ação",quality_audits:"Auditorias",continuous_improvements:"Melhoria contínua"};
-function fieldHTML([key,label,type,opts], value="") {
+function fieldHTML([key,label,type,opts], value="", table="") {
   const val = esc(value);
-  const optional = ["impact","improvement_idea","responsible"].includes(key);
+  const optional = (table==="occurrences" && ["impact","improvement_idea","responsible"].includes(key)) || (table==="action_plans" && ["responsible","due_date"].includes(key)) || (table==="quality_audits" && key==="score");
   const required = optional ? "" : "required";
   if(type==="textarea") return "<label>"+label+"<textarea name=\""+key+"\" rows=\"3\" "+required+">"+val+"</textarea></label>";
   if(type==="select") return "<label>"+label+"<select name=\""+key+"\" "+required+"><option value=\"\">Selecione</option>"+opts.map(x=>"<option "+(x===value?"selected":"")+">"+esc(x)+"</option>").join("")+"</select></label>";
@@ -57,7 +57,7 @@ async function crudModule(view,ctx,table,subtitle) {
  const canEdit=["quality_audits","continuous_improvements"].includes(table)?["qualidade","gestor","administrador"].includes(role):true;
  const canDelete=["gestor","administrador"].includes(role);
  view.innerHTML=shell(title,subtitle,`<button class="btn primary-btn" id="newRecord">＋ Novo registro</button>`)+
- `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
+ `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f,"",table)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
  const modal=$("#recordModal",view), form=$("#recordForm",view), records=$("#records",view);
  function open(row=null){if(row&&!canEdit){notify(ctx,"Seu perfil pode consultar, mas não editar este módulo.");return}editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(input) input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"planejada":"pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
  function close(){modal.classList.add("hidden")}
