@@ -1,0 +1,65 @@
+/* QI login scene · responsive visual layer */
+.qi-auth-screen{display:block!important;min-height:100svh;padding:0 5.4vw 22px;overflow:hidden;isolation:isolate;background:#342c30!important;color:#fff}
+.qi-auth-screen.hidden{display:none!important}
+.qi-auth-backdrop{position:absolute;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 74% 18%,#ffb47770,transparent 24%),linear-gradient(110deg,#302b32 0%,#55434a 42%,#253b4b 100%)}
+.qi-auth-backdrop:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#171a20a8 0%,#171a2040 43%,#10182020 100%),linear-gradient(0deg,#ef8d7350 0%,transparent 38%);z-index:2}
+.qi-lobby-ceiling{position:absolute;left:-5%;top:-23%;width:110%;height:38%;border-bottom:5px solid #ff8c45;box-shadow:0 8px 30px #ff7b2d75;transform:perspective(500px) rotateX(-8deg);background:linear-gradient(180deg,#191e28,#36343b)}
+.qi-lobby-windows{position:absolute;right:0;top:8%;width:53%;height:67%;display:flex;gap:7px;padding:12px;background:linear-gradient(160deg,#6e8290aa,#f5a16a55);border-left:7px solid #252a32;border-bottom:8px solid #252a32;box-shadow:inset 0 0 45px #f4a16a55}
+.qi-lobby-windows i{flex:1;border-left:5px solid #343b45;background:linear-gradient(180deg,#526d7f66,#f5b17b66 72%,#f5a06b88)}
+.qi-lobby-wallmark{position:absolute;left:45%;top:28%;display:flex;align-items:center;gap:12px;color:#ff743c;text-shadow:0 0 18px #ff713c;opacity:.85;font-size:clamp(20px,3vw,38px);letter-spacing:-.05em}
+.qi-bag-mark{display:grid;place-items:center;width:48px;height:48px;border:4px solid currentColor;border-radius:10px;font-weight:900}
+.qi-lobby-floor{position:absolute;left:-5%;right:-5%;bottom:-18%;height:43%;transform:perspective(500px) rotateX(22deg);background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 120px),linear-gradient(180deg,#a95d5755,#272b35)}
+.qi-lobby-plant{position:absolute;z-index:1;bottom:14%;left:2%;width:130px;height:220px;opacity:.7;background:radial-gradient(ellipse at 50% 15%,#4e765a 0 12%,transparent 13%),radial-gradient(ellipse at 20% 35%,#41634e 0 17%,transparent 18%),radial-gradient(ellipse at 75% 38%,#527b5a 0 18%,transparent 19%),linear-gradient(90deg,transparent 49%,#6e5a42 50% 52%,transparent 53%)}
+.plant-two{left:auto;right:4%;transform:scale(.8)}
+.qi-auth-header{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding-top:26px;color:#fff}
+.qi-auth-header img{width:42px;height:42px;padding:5px;border-radius:12px;background:#ff5a24;object-fit:contain}
+.qi-auth-header b,.qi-auth-header small{display:block}
+.qi-auth-header b{font-size:14px;letter-spacing:.12em;font-weight:850}
+.qi-auth-header small{margin-top:3px;font-size:11px;color:#fffC}
+.qi-auth-main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,478px);align-items:center;gap:3vw;max-width:1440px;margin:0 auto;min-height:calc(100svh - 280px);padding:18px 0}
+.qi-mascot-area{position:relative;align-self:end;display:flex;align-items:flex-end;justify-content:center;min-height:500px}
+.qi-mascot-halo{position:absolute;bottom:8%;width:min(75%,480px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffb37a66,transparent 68%);filter:blur(18px)}
+.qi-login-mascot{position:relative;z-index:1;width:min(72%,500px);height:clamp(350px,54vh,570px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 24px 22px #1119)}
+.qi-mascot-caption{position:absolute;z-index:2;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 16px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff24;backdrop-filter:blur(12px);font-size:12px;color:white}
+.qi-login-card{align-self:center;width:100%;max-width:478px;margin:20px 0 24px;padding:36px 42px 28px;border:1px solid #ffffffb8;border-radius:24px;background:rgba(255,255,255,.91);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 28px 80px #17151c45;color:#17191f}
+.qi-login-card:before{display:none}
+.qi-login-card .qi-welcome{font-size:14px;color:#666;margin-bottom:9px}
+.qi-login-card h2{margin:0;font:800 clamp(25px,2.5vw,34px)/1.12 Manrope,Inter,system-ui,sans-serif;letter-spacing:-.055em;color:#15161a}
+.qi-login-card h2 em{font-style:normal;color:#ff520f}
+.qi-login-subtitle{margin:12px 0 18px!important;font-size:13px!important;line-height:1.6;color:#666!important}
+.qi-login-card .auth-tabs{margin:0 0 18px;padding:4px}
+.qi-login-card .auth-tabs button{padding:9px}
+.qi-login-form .qi-field-label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:#464950}
+.qi-input-wrap{position:relative;display:flex;align-items:center;margin-bottom:14px}
+.qi-input-wrap>span{position:absolute;left:14px;color:#8b8e96;font-size:18px;pointer-events:none}
+.qi-input-wrap input{height:47px;margin:0;padding:11px 42px 11px 43px;border:1px solid #e3e3e3;border-radius:9px;background:#fff;font-size:14px}
+.qi-input-wrap input:focus{border-color:#ff642e;box-shadow:0 0 0 3px #ff642e1c}
+.qi-password-toggle{position:absolute;right:8px;width:34px;height:34px;border:0;background:transparent;color:#777;font-size:17px}
+.qi-login-options{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 17px}
+.qi-login-card .qi-remember{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;font-weight:500;color:#555}
+.qi-remember input{width:15px;height:15px;min-height:0;margin:0;accent-color:#ee4d2d}
+.qi-login-card #forgotPassword{display:inline-block;margin:0;padding:0;font-size:12px}
+.qi-login-card .qi-submit{min-height:48px;border-radius:9px;background:#ff520f;box-shadow:0 7px 15px #ff520f30;font-size:14px}
+.qi-login-card .qi-submit:hover{background:#ed480b;transform:translateY(-1px)}
+.qi-login-card .msg{min-height:0}
+.qi-login-security{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #e9e9ec}
+.qi-shield{display:grid;place-items:center;flex:0 0 34px;height:34px;border:2px solid #ff642e;border-radius:10px;color:#ff642e;font-size:18px;font-weight:900}
+.qi-login-security b,.qi-login-security small{display:block}
+.qi-login-security b{font-size:12px;color:#333}
+.qi-login-security small{margin-top:3px;font-size:10px;line-height:1.45;color:#777}
+.qi-signup-form{max-height:55vh;overflow:auto;padding-right:4px}
+.qi-signup-form label{font-size:12px}
+.qi-signup-form input,.qi-signup-form select{margin-top:5px}
+.qi-feature-row{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1440px;margin:0 auto}
+.qi-feature-card{display:flex;align-items:center;gap:13px;min-height:112px;padding:18px;border:1px solid #ffffff80;border-radius:16px;background:rgba(255,255,255,.76);backdrop-filter:blur(14px);box-shadow:0 12px 30px #17151c20;color:#25252a}
+.qi-feature-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#ff5a24;color:#fff;font-size:24px;font-weight:800}
+.qi-feature-card b,.qi-feature-card small{display:block}
+.qi-feature-card b{font-size:13px;margin-bottom:4px}
+.qi-feature-card small{font-size:10px;line-height:1.45;color:#64666d}
+.qi-auth-footer{position:relative;z-index:2;display:grid;justify-items:center;gap:3px;padding:17px 0 0;color:#fff;text-align:center;text-shadow:0 1px 8px #241c1c88}
+.qi-auth-footer b{font-size:13px}
+.qi-auth-footer small{font-size:10px;color:#fffD}
+@media(max-width:1000px){.qi-auth-screen{padding:0 22px 18px}.qi-auth-main{grid-template-columns:minmax(0,1fr) minmax(350px,440px);gap:12px}.qi-login-card{padding:30px}.qi-mascot-area{min-height:440px}.qi-feature-card{padding:14px;gap:9px}.qi-feature-icon{flex-basis:36px;height:36px}}
+@media(max-width:760px){.qi-auth-screen{padding:0 16px 18px;background:#312d33!important}.qi-auth-header{padding-top:18px}.qi-auth-header img{width:38px;height:38px}.qi-auth-header b{font-size:12px}.qi-auth-header small{font-size:9px}.qi-auth-main{display:flex;flex-direction:column;gap:0;min-height:0;padding:12px 0 18px}.qi-mascot-area{min-height:170px;width:100%;order:0}.qi-login-mascot{width:190px;height:190px;object-position:center bottom}.qi-mascot-halo{width:190px;bottom:4%}.qi-mascot-caption{bottom:0;font-size:9px;padding:6px 11px}.qi-login-card{order:1;width:100%;max-width:480px;margin:18px auto 16px;padding:25px 22px 21px}.qi-login-card h2{font-size:29px}.qi-login-subtitle{font-size:12px!important}.qi-feature-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.qi-feature-card{min-height:88px;padding:12px;border-radius:13px}.qi-feature-icon{flex-basis:32px;height:32px;font-size:19px}.qi-feature-card b{font-size:11px}.qi-feature-card small{font-size:9px}.qi-auth-footer{padding-top:15px}.qi-auth-footer b{font-size:11px}.qi-auth-footer small{font-size:9px}.qi-lobby-windows{width:80%;height:62%;opacity:.65}.qi-lobby-wallmark{left:auto;right:8%;top:18%;font-size:20px}.qi-lobby-plant{opacity:.3}.qi-signup-form{max-height:none}}
+@media(max-width:390px){.qi-auth-screen{padding-left:12px;padding-right:12px}.qi-login-card{padding:22px 17px 18px}.qi-login-card h2{font-size:26px}.qi-feature-card{gap:7px;padding:9px}.qi-feature-card small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.qi-login-card,.qi-feature-card,.qi-login-mascot{animation:none!important;transition:none!important}}

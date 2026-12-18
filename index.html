@@ -7,147 +7,93 @@
   <meta name="theme-color" content="#ee4d2d">
   <meta name="description" content="QI - Quality Intelligence. Gestão da qualidade operacional.">
   <title>QI | Quality Intelligence</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/qi-brand.svg?v=2">
-  <link rel="apple-touch-icon" href="./assets/qi-brand.svg?v=2">
+  <link rel="icon" type="image/svg+xml" href="./assets/qi-brand.svg?v=3">
+  <link rel="apple-touch-icon" href="./assets/qi-brand.svg?v=3">
   <meta name="application-name" content="QI · Quality Intelligence">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
   <link rel="stylesheet" href="./experience.css?v=2">
   <link rel="stylesheet" href="./redesign.css?v=2">
+  <link rel="stylesheet" href="./auth-scene.css?v=1">
 </head>
 <body>
 
   <div id="boot" class="screen">
     <div class="loading-box">
-      <img class="boot-logo" src="./assets/qi-brand.svg" alt="QI Quality Intelligence">
+      <img class="boot-logo" src="./assets/qi-brand.svg?v=3" alt="QI Quality Intelligence">
       <div class="spinner"></div>
       <p>Carregando Quality Intelligence...</p>
     </div>
   </div>
 
-  <section id="auth" class="screen hidden">
-    <div class="auth-shell">
-      <div class="auth-story">
-        <div class="story-brand"><img class="story-brand-mark" src="./assets/qi-brand.svg?v=2" alt="QI"><span>QUALITY INTELLIGENCE<small>SHOPEE · OPERAÇÃO COM QUALIDADE</small></span></div>
-        <div class="story-copy">
-          <span class="story-kicker"><i></i> CENTRAL DE EXCELÊNCIA OPERACIONAL</span>
-          <h1>Qualidade que<br><em>move resultados.</em></h1>
-          <p>Uma visão inteligente da operação. Identifique oportunidades, acompanhe processos e transforme dados em melhorias.</p>
-          <div class="story-points">
-            <span><b>01</b> Monitoramento operacional</span>
-            <span><b>02</b> Auditorias e planos de ação</span>
-            <span><b>03</b> Melhoria contínua</span>
+  <section id="auth" class="screen hidden qi-auth-screen">
+    <div class="qi-auth-backdrop" aria-hidden="true">
+      <div class="qi-lobby-ceiling"></div><div class="qi-lobby-windows"><i></i><i></i><i></i></div>
+      <div class="qi-lobby-wallmark"><span class="qi-bag-mark">S</span><b>Shopee</b></div>
+      <div class="qi-lobby-plant plant-one"></div><div class="qi-lobby-plant plant-two"></div>
+      <div class="qi-lobby-floor"></div>
+    </div>
+
+    <header class="qi-auth-header">
+      <img src="./assets/qi-brand.svg?v=3" alt="QI Quality Intelligence">
+      <span><b>SISTEMA SHOPEE</b><small>Gestão de Ocorrências e Auditorias</small></span>
+    </header>
+
+    <div class="qi-auth-main">
+      <div class="qi-mascot-area">
+        <div class="qi-mascot-halo"></div>
+        <img src="https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUyM2dsZGhydWMwaDc4dGQ0eGZxd3RyMGo1c2hwZDVteWR5ZWM3YzNtNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/HmJfJxXjSIUHKTmQLC/source.gif" alt="Shopito, mascote do QI" class="qi-login-mascot">
+        <span class="qi-mascot-caption">Seu parceiro na jornada da qualidade <b>🐾</b></span>
+      </div>
+
+      <div class="card auth-card qi-login-card">
+        <div class="qi-welcome">Bem-vindo de volta! 👋</div>
+        <h2>Faça login para acessar<br><em>o sistema</em></h2>
+        <p class="qi-login-subtitle">Acompanhe processos, identifique oportunidades e fortaleça a qualidade da operação.</p>
+
+        <div class="tabs auth-tabs">
+          <button id="tabLogin" class="on" type="button">Entrar</button>
+          <button id="tabSignup" type="button">Solicitar cadastro</button>
+        </div>
+
+        <form id="loginForm" class="qi-login-form">
+          <label class="qi-field-label" for="lEmail">Usuário ou e-mail</label>
+          <div class="qi-input-wrap"><span aria-hidden="true">◎</span><input type="email" id="lEmail" required autocomplete="username" placeholder="Digite seu e-mail" aria-label="Usuário ou e-mail"></div>
+
+          <label class="qi-field-label" for="lPass">Senha</label>
+          <div class="qi-input-wrap"><span aria-hidden="true">▣</span><input type="password" id="lPass" required autocomplete="current-password" placeholder="Digite sua senha" aria-label="Senha"><button class="qi-password-toggle" type="button" data-toggle-password="lPass" aria-label="Mostrar senha">◉</button></div>
+
+          <div class="qi-login-options">
+            <label class="qi-remember"><input type="checkbox" id="qiRemember"> <span>Lembrar-me</span></label>
+            <button id="forgotPassword" class="text-button" type="button">Esqueci minha senha?</button>
           </div>
-        </div>
-        <div class="shopito-stage">
-          <div class="shopito-glow"></div>
-          <div class="shopito-orbit orbit-one"></div>
-          <div class="shopito-orbit orbit-two"></div>
-          <img src="https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUyM2dsZGhydWMwaDc4dGQ0eGZxd3RyMGo1c2hwZDVteWR5ZWM3YzNtNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/HmJfJxXjSIUHKTmQLC/source.gif" alt="Shopito, mascote caramelo da Shopee" class="shopito-image">
-          <span class="shopito-note">Seu parceiro na jornada da qualidade <b>🐾</b></span>
-        </div>
-        <div class="story-foot"><span>QI · QUALITY INTELLIGENCE</span><span>UMA OPERAÇÃO MELHOR COMEÇA COM QUALIDADE.</span></div>
-      </div>
-      <div class="card auth-card">
 
-      <div class="brand">
-        <img class="brand-logo" src="./assets/qi-brand.svg" alt="QI">
-        <div>
-          <b>Quality Intelligence</b>
-          <small>Gestão da qualidade operacional</small>
-        </div>
-      </div>
+          <button class="btn primary-btn qi-submit" type="submit"><span aria-hidden="true">↪</span> Entrar no Sistema</button>
+        </form>
 
-      <h2>Acesse sua conta</h2>
-      <p>Entre para acompanhar a qualidade operacional.</p>
+        <form id="signupForm" class="hidden qi-signup-form">
+          <label>Nome completo<input id="sName" required minlength="3" placeholder="Seu nome completo"></label>
+          <label>Identificador (S ou WM)<input id="sCorp" required placeholder="Ex.: S123456"><small>Identifica você no sistema. Não é sua senha.</small></label>
+          <label>E-mail<input type="email" id="sEmail" required autocomplete="email" placeholder="seu.email@empresa.com"></label>
+          <label>Senha (mínimo 8 caracteres)<input type="password" id="sPass" required minlength="8" autocomplete="new-password" placeholder="Crie uma senha segura"></label>
+          <label>Setor<select id="sSector" required><option value="">Selecione seu setor</option><option value="Recebimento">Recebimento</option><option value="Armazenagem">Armazenagem</option><option value="Picking">Picking</option><option value="Packing">Packing</option><option value="Expedição">Expedição</option><option value="Qualidade">Qualidade</option><option value="Inventário">Inventário</option><option value="Cubscan">Cubscan</option><option value="Treinamento">Treinamento</option><option value="Onboarding">Onboarding</option><option value="Atendimento aos colaboradores">Atendimento aos colaboradores</option></select></label>
+          <label>Função solicitada<select id="sRole" required><option value="">Selecione sua função</option><option value="ps">PS (Problem Solver)</option><option value="tl">TL (Team Leader)</option><option value="rep">REP</option><option value="gestor">Gestor</option><option value="qualidade">Qualidade</option><option value="administrador">Administrador</option></select><small>A função será liberada após aprovação.</small></label>
+          <button class="btn primary-btn qi-submit" type="submit">Enviar solicitação</button>
+        </form>
 
-      <div class="tabs auth-tabs">
-        <button id="tabLogin" class="on" type="button">Entrar</button>
-        <button id="tabSignup" type="button">Solicitar cadastro</button>
-      </div>
-
-      <form id="loginForm">
-        <label>
-          E-mail
-          <input type="email" id="lEmail" required autocomplete="username">
-        </label>
-
-        <label>
-          Senha
-          <input type="password" id="lPass" required autocomplete="current-password">
-        </label>
-
-        <button class="btn primary-btn" type="submit">Entrar</button>
-
-        <button id="forgotPassword" class="text-button" type="button">
-          Esqueci minha senha
-        </button>
-      </form>
-
-      <form id="signupForm" class="hidden">
-        <label>
-          Nome completo
-          <input id="sName" required minlength="3" placeholder="Seu nome completo">
-        </label>
-
-        <label>
-          Identificador (S ou WM)
-          <input id="sCorp" required placeholder="Ex.: S123456">
-          <small>Identifica você no sistema. Não é sua senha.</small>
-        </label>
-
-        <label>
-          E-mail
-          <input type="email" id="sEmail" required autocomplete="email">
-        </label>
-
-        <label>
-          Senha (mínimo 8 caracteres)
-          <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
-        </label>
-
-        <label>
-          Setor
-          <select id="sSector" required>
-            <option value="">Selecione seu setor</option>
-            <option value="Recebimento">Recebimento</option>
-            <option value="Armazenagem">Armazenagem</option>
-            <option value="Picking">Picking</option>
-            <option value="Packing">Packing</option>
-            <option value="Expedição">Expedição</option>
-            <option value="Qualidade">Qualidade</option>
-            <option value="Inventário">Inventário</option>
-            <option value="Cubscan">Cubscan</option>
-            <option value="Treinamento">Treinamento</option>
-            <option value="Onboarding">Onboarding</option>
-            <option value="Atendimento aos colaboradores">Atendimento aos colaboradores</option>
-          </select>
-        </label>
-
-        <label>
-          Função solicitada
-          <select id="sRole" required>
-            <option value="">Selecione sua função</option>
-            <option value="ps">PS (Problem Solver)</option>
-            <option value="tl">TL (Team Leader)</option>
-            <option value="rep">REP</option>
-            <option value="gestor">Gestor</option>
-            <option value="qualidade">Qualidade</option>
-            <option value="administrador">Administrador</option>
-          </select>
-          <small>A função será liberada após aprovação.</small>
-        </label>
-
-        <button class="btn primary-btn" type="submit">
-          Enviar solicitação
-        </button>
-      </form>
-
-      <p id="authMsg" class="msg" role="alert"></p>
-      <div class="auth-trust"><span>🔒 Ambiente protegido</span><span>QI · Shopee</span></div>
+        <p id="authMsg" class="msg" role="alert"></p>
+        <div class="qi-login-security"><span class="qi-shield">✓</span><span><b>Acesso restrito e seguro</b><small>Seus dados são protegidos e acessados somente por usuários autorizados.</small></span></div>
       </div>
     </div>
-  </section>
 
+    <section class="qi-feature-row" aria-label="Funcionalidades do sistema">
+      <article class="qi-feature-card"><span class="qi-feature-icon">▤</span><span><b>Ocorrências</b><small>Registre e acompanhe ocorrências operacionais.</small></span></article>
+      <article class="qi-feature-card"><span class="qi-feature-icon">♢</span><span><b>Auditorias</b><small>Realize auditorias e mantenha a qualidade dos processos.</small></span></article>
+      <article class="qi-feature-card"><span class="qi-feature-icon">↗</span><span><b>Melhorias</b><small>Proponha e acompanhe melhorias contínuas.</small></span></article>
+      <article class="qi-feature-card"><span class="qi-feature-icon">☷</span><span><b>Planos de Ação</b><small>Gerencie ações, prazos e responsáveis.</small></span></article>
+    </section>
+
+    <footer class="qi-auth-footer"><b>♙ Sistema seguro e confidencial</b><small>© 2026 QI · Quality Intelligence. Ambiente interno de gestão operacional.</small></footer>
+  </section>
   <section id="gate" class="screen hidden">
     <div class="card gate-card">
       <h2 id="gateTitle"></h2>
@@ -162,7 +108,7 @@
 
     <aside id="side" class="sidebar">
       <div class="brand">
-        <img class="brand-logo" src="./assets/qi-brand.svg" alt="QI">
+        <img class="brand-logo" src="./assets/qi-brand.svg?v=3" alt="QI">
         <div>
           <b>Quality Intelligence</b>
           <small>Gestão operacional</small>
@@ -187,13 +133,13 @@
           ☰
         </button>
 
-        <div class="topbar-brand"><img src="./assets/qi-brand.svg" alt="QI"><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="topbar-brand"><img src="./assets/qi-brand.svg?v=3" alt="QI"><h1 id="pageTitle">Dashboard</h1></div>
 
         <span class="topbar-status"><i></i> Sistema de qualidade · Shopee</span>
       </header>
 
       <div id="view" class="view view-content"></div>
-      <footer class="site-footer"><img src="./assets/qi-brand.svg" alt=""><span><b>QI · Quality Intelligence</b><small>Gestão da qualidade operacional</small></span><em>Uma operação melhor começa com qualidade.</em><img class="footer-shopito" src="https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUyM2dsZGhydWMwaDc4dGQ0eGZxd3RyMGo1c2hwZDVteWR5ZWM3YzNtNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/HmJfJxXjSIUHKTmQLC/source.gif" alt="Shopito"></footer>
+      <footer class="site-footer"><img src="./assets/qi-brand.svg?v=3" alt=""><span><b>QI · Quality Intelligence</b><small>Gestão da qualidade operacional</small></span><em>Uma operação melhor começa com qualidade.</em><img class="footer-shopito" src="https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUyM2dsZGhydWMwaDc4dGQ0eGZxd3RyMGo1c2hwZDVteWR5ZWM3YzNtNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/HmJfJxXjSIUHKTmQLC/source.gif" alt="Shopito"></footer>
     </main>
     <aside class="shopito-companion" aria-label="Shopito, mascote da Shopee">
       <div class="companion-message"><b>Oi! Eu sou o Shopito 🐾</b><span>Vamos deixar a operação cada vez melhor?</span></div>
@@ -207,6 +153,7 @@
   <script src="./config.js"></script>
   <script type="module" src="./app.js?v=3"></script>
   <script src="./experience.js?v=3" defer></script>
+  <script src="./auth-scene.js?v=1" defer></script>
 
 </body>
 </html>
