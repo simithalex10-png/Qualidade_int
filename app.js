@@ -1,5 +1,5 @@
 
-import { MODULES } from "./registry.js?v=5";
+import { MODULES } from "./registry.js?v=6";
 
 const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
@@ -424,7 +424,7 @@ async function start(session) {
       return;
     }
 
-    ctx = { sb, profile, toast };
+    ctx = { sb, profile, user: userData.user, toast };
 
     $("#meName").textContent = profile.full_name || userData.user.email || "Usuário";
     $("#meRole").textContent = `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
