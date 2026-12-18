@@ -1,8 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="QI Quality Intelligence">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8750"/><stop offset="1" stop-color="#ee4d2d"/></linearGradient></defs>
-  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#g)"/>
-  <path d="M39 47h50l-5 55H44z" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>
-  <path d="M49 48c0-12 6-20 15-20s15 8 15 20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M50 68v20m0-10h12m0-10v20m0-20 14 20V68m0 10h12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="91" cy="91" r="7" fill="#ffd7c9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">QI Quality Intelligence</title>
+  <desc id="desc">Sacolinha laranja com a letra Q em branco.</desc>
+  <defs>
+    <linearGradient id="bag" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff754f"/>
+      <stop offset="1" stop-color="#e83f27"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="22" y1="18" x2="96" y2="105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#bag)"/>
+  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#shine)"/>
+  <path d="M39 46h50l-4.8 57H43.8L39 46Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M49 47V39c0-10 6.5-17 15-17s15 7 15 17v8" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M64 61c-9.1 0-15.5 6.5-15.5 15.5S54.9 92 64 92s15.5-6.5 15.5-15.5S73.1 61 64 61Z" fill="none" stroke="#fff" stroke-width="5.5"/>
+  <path d="m73 87 8 8" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
 </svg>
