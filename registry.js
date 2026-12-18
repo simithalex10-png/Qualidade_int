@@ -4,7 +4,7 @@ const STAFF = ["tl","rep","gestor","qualidade","administrador"];
 export const MODULES = [
  {id:"dashboard",title:"Dashboard",icon:"▦",roles:ALL,load:()=>import("./dashboard.js")},
  {id:"ocorrencias",title:"Ocorrências",icon:"⚑",roles:ALL,render:renderOccurrences},
- {id:"planos",title:"Planos de ação",icon:"✔",roles:["gestor","qualidade","tl","rep","administrador"],render:renderPlans},
+ {id:"planos",title:"Planos de ação",icon:"✔",roles:["ps","gestor","qualidade","tl","rep","administrador"],render:renderPlans},
  {id:"auditorias",title:"Auditorias",icon:"☑",roles:STAFF,render:renderAudits},
  {id:"melhoria",title:"Melhoria contínua",icon:"↻",roles:ALL,render:renderImprovements},
  {id:"dados",title:"Central de dados",icon:"▤",roles:["administrador"],render:renderData},
