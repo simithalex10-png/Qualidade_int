@@ -7,12 +7,57 @@ create extension if not exists pgcrypto;
 -- 1. Campos complementares do perfil (preserva os dados existentes).
 alter table public.profiles
   add column if not exists full_name text,
+  add column if not exists email text,
   add column if not exists corp_id text,
   add column if not exists sector text,
   add column if not exists requested_role text,
   add column if not exists role text,
   add column if not exists status text default 'pendente',
+  add column if not exists approved_at timestamptz,
+  add column if not exists approved_by uuid,
   add column if not exists created_at timestamptz default now();
+
+
+-- 1.1. Cria/atualiza o perfil após o cadastro no Auth.
+-- O nome zz_ faz este gatilho executar depois de gatilhos com nomes comuns,
+-- aproveitando qualquer perfil que já tenha sido criado por uma rotina existente.
+create or replace function public.qi_sync_profile_from_auth()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.profiles
+    (id, full_name, email, corp_id, sector, requested_role, role, status, created_at)
+  values
+    (
+      new.id,
+      nullif(new.raw_user_meta_data ->> 'full_name',''),
+      new.email,
+      nullif(new.raw_user_meta_data ->> 'corp_id',''),
+      nullif(new.raw_user_meta_data ->> 'sector',''),
+      nullif(new.raw_user_meta_data ->> 'requested_role',''),
+      'rep',
+      'pendente',
+      now()
+    )
+  on conflict (id) do update set
+    full_name = coalesce(public.profiles.full_name, excluded.full_name),
+    email = coalesce(public.profiles.email, excluded.email),
+    corp_id = coalesce(public.profiles.corp_id, excluded.corp_id),
+    sector = coalesce(public.profiles.sector, excluded.sector),
+    requested_role = coalesce(public.profiles.requested_role, excluded.requested_role),
+    role = coalesce(public.profiles.role, excluded.role),
+    status = coalesce(public.profiles.status, excluded.status);
+  return new;
+end;
+$;
+
+drop trigger if exists zz_qi_profile_sync on auth.users;
+create trigger zz_qi_profile_sync
+after insert on auth.users
+for each row execute function public.qi_sync_profile_from_auth();
 
 -- 2. Funções de autorização sem recursão de RLS.
 create or replace function public.qi_is_active_user()
