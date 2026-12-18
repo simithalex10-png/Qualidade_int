@@ -6,6 +6,15 @@ const statusKey = v => String(v || "sem status").trim().toLocaleLowerCase("pt-BR
 
 export async function render(view,ctx){
  const p=ctx.profile||{};
+ const role=p.role||"";
+ const quickLinks=[
+  {href:"#/ocorrencias",label:"＋ Registrar ocorrência",roles:null},
+  {href:"#/planos",label:"✓ Planos de ação",roles:["ps","gestor","qualidade","tl","rep","administrador"]},
+  {href:"#/auditorias",label:"☑ Auditorias",roles:["tl","rep","gestor","qualidade","administrador"]},
+  {href:"#/melhoria",label:"↻ Melhorias",roles:null},
+  {href:"#/relatorios",label:"▥ Relatórios",roles:["gestor","qualidade","administrador"]}
+ ].filter(item=>!item.roles||item.roles.includes(role))
+  .map(item=>`<a href="${item.href}">${item.label}</a>`).join("");
  view.innerHTML=`
  <section class="dashboard-header">
   <div><div class="eyebrow">QUALITY INTELLIGENCE · SHOPEE</div><h2>Olá, ${esc((p.full_name||"").split(" ")[0]||"bem-vindo")} 👋</h2><p>Seu centro de controle da qualidade e da operação.</p></div>
@@ -30,7 +39,7 @@ export async function render(view,ctx){
  </section>
  <section class="dashboard-info"><h3>Central de acompanhamento</h3><p>Registre desvios, acompanhe planos de ação, realize auditorias e transforme oportunidades em melhorias contínuas. Os dados são protegidos por permissões de acesso.</p></section>
  <section class="dashboard-info"><div class="panel-toolbar"><div><h3>Atalhos operacionais</h3><small>Acesse rapidamente as rotinas do QI.</small></div></div><div class="quick-links">
-  <a href="#/ocorrencias">＋ Registrar ocorrência</a><a href="#/planos">✓ Planos de ação</a><a href="#/auditorias">☑ Auditorias</a><a href="#/melhoria">↻ Melhorias</a><a href="#/relatorios">▥ Relatórios</a>
+  ${quickLinks}
  </div></section>
  <section class="panel"><div class="panel-toolbar"><div><b>Últimas ocorrências</b><small id="recentCount">Registros mais recentes da operação</small></div><input id="recentSearch" aria-label="Buscar ocorrências" placeholder="Buscar registros..." style="max-width:240px"></div><div id="recentOccurrences"><div class="empty-state">Carregando registros...</div></div></section>
  <div class="app-footer">QI · Quality Intelligence · Gestão da qualidade operacional</div>`;
