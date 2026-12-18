@@ -7,7 +7,7 @@ export async function render(view,ctx){
  view.innerHTML=`
  <section class="dashboard-header">
   <div><div class="eyebrow">QUALITY INTELLIGENCE · SHOPEE</div><h2>Olá, ${esc((p.full_name||"").split(" ")[0]||"bem-vindo")} 👋</h2><p>Seu centro de controle da qualidade e da operação.</p></div>
-  <span class="dashboard-badge">● Ambiente ativo</span>
+  <div class="dashboard-mascot"><div><b>O Shopito está com você!</b><small>Qualidade em cada detalhe 🐾</small></div><img src="https://shopee.com.br/blog/wp-content/uploads/2022/04/SHOPITO-PELUCIA.jpg" alt="Shopito, mascote da Shopee"></div><span class="dashboard-badge">● Ambiente ativo</span>
  </section>
  <section class="grid" id="dashboardKpis"><div class="kpi"><small>Carregando indicadores</small><b>...</b></div></section>
  <section class="dashboard-info"><h3>Central de acompanhamento</h3><p>Registre desvios, acompanhe planos de ação, realize auditorias e transforme oportunidades em melhorias contínuas. Os dados são protegidos por permissões de acesso.</p></section>
