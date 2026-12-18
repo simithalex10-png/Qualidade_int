@@ -26,7 +26,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $qi$
 begin
   insert into public.profiles
     (id, full_name, email, corp_id, sector, requested_role, role, status, created_at)
@@ -52,7 +52,7 @@ begin
     status = coalesce(public.profiles.status, excluded.status);
   return new;
 end;
-$;
+$qi$;
 
 drop trigger if exists zz_qi_profile_sync on auth.users;
 create trigger zz_qi_profile_sync
