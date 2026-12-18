@@ -299,3 +299,130 @@ body{font-family:Inter,"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;b
  .auth-card h2{font-size:27px}
 }
 @media(prefers-reduced-motion:reduce){.shopito-image{animation:none}.auth-card{animation:none}}
+
+
+/* SHOPEE BRAND EXPERIENCE · SHOPITO EM TODO O QI */
+:root{
+ --shopee-orange:#ee4d2d;--shopee-orange-light:#ff754f;
+ --shopee-peach:#fff0e8;--shopee-cream:#fffaf7;
+}
+body{background:#fff8f5}
+#boot{background:
+ radial-gradient(circle at 15% 20%,#ffe0d1 0,transparent 28%),
+ radial-gradient(circle at 85% 80%,#ffd5c4 0,transparent 32%),
+ linear-gradient(135deg,#fffaf7,#fff0e8)}
+.loading-box{padding:34px 44px;border:1px solid #fff;border-radius:28px;background:#ffffffd9;box-shadow:0 22px 70px #a84a2b1a}
+.spinner{border-color:#ffe0d6;border-top-color:var(--shopee-orange)}
+#auth.screen{background:
+ radial-gradient(ellipse at 8% 12%,rgba(255,171,125,.38),transparent 32%),
+ radial-gradient(ellipse at 92% 88%,rgba(238,77,45,.22),transparent 36%),
+ linear-gradient(135deg,#fff7f2 0%,#fff 48%,#ffede5 100%)}
+.auth-shell{border:1px solid #fff;border-radius:34px;box-shadow:0 34px 100px rgba(174,65,34,.2)}
+.auth-story{
+ background:
+  radial-gradient(ellipse at 80% 85%,rgba(255,155,83,.95),transparent 38%),
+  radial-gradient(ellipse at 8% 10%,rgba(255,116,70,.9),transparent 35%),
+  linear-gradient(145deg,#f04e2d 0%,#e83f27 48%,#bd321f 100%);
+}
+.auth-story:before{border-color:#ffffff2b;box-shadow:0 0 0 55px #ffffff0b,0 0 0 110px #ffffff08}
+.auth-story:after{background:#ffb37a38}
+.story-brand-mark{background:#fff;color:#ee4d2d;border-color:#ffffffa8;box-shadow:0 10px 30px #9b241f45}
+.story-kicker{background:#ffffff16;border-color:#ffffff42}
+.story-copy h1 em{color:#ffe0b9}
+.story-points b{background:#ffffff22;color:#fff}
+.shopito-stage{
+ right:3%;bottom:7%;width:min(42%,390px);height:43%;min-height:285px;
+ border-radius:48%;background:radial-gradient(ellipse at center,#fff8ed 0%,#ffe5d1 48%,#ffb38c00 73%);
+}
+.shopito-stage:before{content:"";position:absolute;inset:9%;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 0 15px #ffffff12}
+.shopito-image{
+ width:86%;height:100%;object-fit:contain;mix-blend-mode:multiply;
+ filter:drop-shadow(0 18px 20px #6e281f32);animation:shopitoFloat 4.5s ease-in-out infinite;
+}
+.shopito-note{background:#fff;color:#a33d2b;border-color:#fff;box-shadow:0 8px 24px #7b2b2424;font-weight:800}
+.auth-card{background:#fff}
+.auth-card .brand-logo{filter:drop-shadow(0 5px 10px #ee4d2d24)}
+.auth-card .btn{background:linear-gradient(105deg,#ee4d2d,#ff7046);box-shadow:0 10px 22px #ee4d2d35}
+.auth-card .btn:hover{filter:saturate(1.12);transform:translateY(-2px)}
+.auth-trust{color:#999}
+#app,.app-layout{background:linear-gradient(135deg,#fffaf7 0%,#f7f7fa 45%,#fff8f4 100%)}
+#side,.sidebar{background:linear-gradient(180deg,#252832 0%,#1d2029 72%,#2d2427 100%);border-right:3px solid #ee4d2d}
+#side:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#ee4d2d,#ff9a62,#ee4d2d)}
+#nav a.on{background:linear-gradient(105deg,#ee4d2d,#ff744b);box-shadow:0 9px 22px #ee4d2d42}
+.topbar{border-top:3px solid #ee4d2d;background:#ffffffed}
+.topbar-brand img{filter:drop-shadow(0 4px 8px #ee4d2d22)}
+.topbar-status{color:#c54b32;background:#fff5f0;border-color:#ffddd2}
+.topbar-status i{background:#21a366}
+.view{background-image:radial-gradient(#ee4d2d0b .8px,transparent .8px);background-size:23px 23px}
+.dashboard-header{
+ position:relative;overflow:hidden;min-height:150px;padding:28px 30px;
+ background:linear-gradient(112deg,#fff 0%,#fff4ed 55%,#ffe1d3 100%);
+ border:1px solid #ffd9c9;box-shadow:0 12px 34px #a8462710;
+}
+.dashboard-header:after{content:"";position:absolute;right:-55px;top:-100px;width:260px;height:260px;border:1px solid #ee4d2d20;border-radius:50%;box-shadow:0 0 0 25px #ee4d2d08,0 0 0 50px #ee4d2d05}
+.dashboard-header h2{color:#292832}
+.dashboard-header .eyebrow{color:#ee4d2d}
+.dashboard-mascot{
+ position:absolute;right:76px;top:50%;z-index:1;transform:translateY(-50%);
+ display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;
+ border:1px solid #ffd5c4;border-radius:18px;background:#ffffffd9;box-shadow:0 8px 22px #a8462710;
+}
+.dashboard-mascot div{display:flex;flex-direction:column;gap:3px}
+.dashboard-mascot b{font-size:11px;color:#a53c28}
+.dashboard-mascot small{font-size:9px;color:#89818a}
+.dashboard-mascot img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff0e6;mix-blend-mode:multiply}
+.dashboard-badge{position:relative;z-index:2}
+.kpi{border-top:3px solid #ffb49a;background:linear-gradient(180deg,#fff,#fffdfc)}
+.kpi b,.mini-stat b,.data-card b{color:#ee4d2d}
+.panel,.dashboard-info,.mini-stat{background:#fff;border-color:#f2e6e1}
+.panel-toolbar{border-color:#f4e9e5}
+.data-table th{background:#fff3ed;color:#a04a35}
+.data-table tr:hover td{background:#fffaf7}
+.status-pill{background:#fff0e9;color:#d94a2e;border-color:#ffd9ca}
+.quick-links a{background:#fff;border-color:#f2dfd8}
+.quick-links a:hover{background:#fff3ed;border-color:#ffb79f}
+.site-footer{border-color:#f2dfd8;background:#fffaf7}
+.footer-shopito{width:35px!important;height:35px!important;margin-left:8px;border-radius:50%;background:#fff0e6;object-fit:contain;mix-blend-mode:multiply}
+.shopito-companion{
+ position:fixed;right:24px;bottom:24px;z-index:15;display:flex;align-items:flex-end;gap:10px;
+ pointer-events:none;
+}
+.companion-message{
+ max-width:205px;padding:12px 15px;border:1px solid #ffd9ca;border-radius:17px 17px 4px 17px;
+ background:#fff;box-shadow:0 12px 35px #6c2b1c20;display:flex;flex-direction:column;gap:3px;
+ animation:companionHello .8s ease both;
+}
+.companion-message b{font-size:11px;color:#e94b2d}
+.companion-message span{font-size:10px;color:#777b86;line-height:1.4}
+.companion-avatar{width:78px;height:78px;overflow:hidden;border:3px solid #fff;border-radius:50%;background:#fff0e5;box-shadow:0 8px 26px #6c2b1c2b}
+.companion-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 36%;mix-blend-mode:multiply}
+.module-head{position:relative;padding:4px 0 17px;border-bottom:1px solid #f0ded7}
+.module-head:after{content:"🐾";position:absolute;right:5px;top:2px;font-size:25px;opacity:.32}
+.module-head h2{color:#292832}
+.eyebrow{color:#ee4d2d}
+.btn.primary-btn,.module-actions .btn{background:linear-gradient(105deg,#ee4d2d,#ff7046)}
+.modal-card{border-top:4px solid #ee4d2d}
+.user-avatar{background:#fff0e9;color:#ee4d2d}
+.toast{background:#292832;border-left:4px solid #ee4d2d}
+@keyframes companionHello{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.dashboard-mascot{right:22px}.dashboard-header{padding-right:270px}}
+@media(max-width:760px){
+ .dashboard-header{padding:22px 20px 118px;min-height:235px}
+ .dashboard-mascot{top:auto;right:auto;left:18px;bottom:16px;transform:none}
+ .dashboard-badge{position:absolute;right:15px;bottom:24px}
+ .shopito-companion{right:12px;bottom:12px;gap:6px}
+ .companion-message{max-width:145px;padding:9px 11px}
+ .companion-message b{font-size:9px}.companion-message span{font-size:9px}
+ .companion-avatar{width:58px;height:58px}
+ .site-footer{padding-right:8px}.footer-shopito{display:none}
+}
+@media(max-width:520px){
+ .auth-shell{border-radius:0}
+ .auth-story{background:linear-gradient(145deg,#f04e2d,#c93420)}
+ .shopito-stage{width:42%;min-height:155px;height:42%;right:0;bottom:36px}
+ .shopito-image{width:100%}
+ .story-copy{max-width:70%}
+ .shopito-companion{right:8px;bottom:8px}
+ .companion-message{display:none}
+}
+@media(prefers-reduced-motion:reduce){.shopito-image{animation:none}}
