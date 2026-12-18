@@ -1,4 +1,4 @@
-import { renderOccurrences, renderPlans, renderAudits, renderImprovements, renderReports, renderUsers, renderAdmin, renderData } from "./modules.js?v=6";
+import { renderOccurrences, renderPlans, renderAudits, renderImprovements, renderReports, renderUsers, renderAdmin, renderData } from "./modules.js?v=7";
 import { renderCharts } from "./charts.js?v=2";
 const ALL = null;
 const STAFF = ["tl","rep","gestor","qualidade","administrador"];
