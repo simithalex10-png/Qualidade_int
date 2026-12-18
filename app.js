@@ -20,20 +20,18 @@ let ctx = null;
 let currentUserId = null;
 let recoveryMode = false;
 let starting = false;
+let startRequest = 0;
 
 function show(id) {
   ["boot", "auth", "gate", "app"].forEach((screen) => {
     const element = $("#" + screen);
-    if (element) {
-      element.classList.toggle("hidden", screen !== id);
-    }
+    if (element) element.classList.toggle("hidden", screen !== id);
   });
 }
 
 function msg(message, success = false) {
   const element = $("#authMsg");
   if (!element) return;
-
   element.textContent = message;
   element.className = "msg " + (success ? "ok" : "err");
 }
@@ -41,10 +39,8 @@ function msg(message, success = false) {
 function toast(message) {
   const element = $("#toast");
   if (!element) return;
-
   element.textContent = message;
   element.classList.add("on");
-
   setTimeout(() => element.classList.remove("on"), 3500);
 }
 
@@ -65,35 +61,23 @@ function changeTab(login) {
 function setup() {
   try {
     if (!C?.SUPABASE_URL || !C?.SUPABASE_ANON_KEY) {
-      showGate(
-        "Configuração pendente",
-        "Verifique as configurações de conexão do Supabase."
-      );
+      showGate("Configuração pendente", "Verifique as configurações de conexão do Supabase.");
       return;
     }
 
     if (!window.supabase?.createClient) {
-      showGate(
-        "Erro de conexão",
-        "A biblioteca do Supabase não foi carregada. Atualize a página."
-      );
+      showGate("Erro de conexão", "A biblioteca do Supabase não foi carregada. Atualize a página.");
       return;
     }
 
-    sb = window.supabase.createClient(
-      C.SUPABASE_URL,
-      C.SUPABASE_ANON_KEY
-    );
+    sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
 
     const sectors = $("#sectors");
-
     if (sectors) {
       sectors.innerHTML = "";
-
       (C.SECTORS || []).forEach((sector) => {
         const option = document.createElement("option");
         option.value = sector;
-        option.textContent = sector;
         sectors.appendChild(option);
       });
     }
@@ -102,7 +86,6 @@ function setup() {
     $("#tabSignup").addEventListener("click", () => changeTab(false));
     $("#loginForm").addEventListener("submit", login);
     $("#signupForm").addEventListener("submit", signup);
-
     $("#forgotPassword").addEventListener("click", forgotPassword);
     $("#logout").addEventListener("click", logout);
     $("#gateOut").addEventListener("click", logout);
@@ -116,22 +99,26 @@ function setup() {
     sb.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         recoveryMode = true;
-        setTimeout(() => showPasswordChange(), 0);
+        setTimeout(showPasswordChange, 0);
         return;
       }
 
       if (recoveryMode) return;
 
       if (event === "SIGNED_OUT") {
+        startRequest++;
+        starting = false;
         ctx = null;
         currentUserId = null;
         show("auth");
         return;
       }
 
-      setTimeout(() => {
-        if (!recoveryMode) start(session);
-      }, 0);
+      if (session) {
+        setTimeout(() => {
+          if (!recoveryMode) start(session);
+        }, 0);
+      }
     });
 
     sb.auth.getSession().then(({ data, error }) => {
@@ -148,11 +135,7 @@ function setup() {
 
   } catch (error) {
     console.error("Erro na inicialização:", error);
-
-    showGate(
-      "Erro ao iniciar o QI",
-      error.message || "Não foi possível iniciar o sistema."
-    );
+    showGate("Erro ao iniciar o QI", error.message || "Não foi possível iniciar o sistema.");
   }
 }
 
@@ -169,14 +152,9 @@ async function login(event) {
 
   msg("Entrando...", true);
 
-  const { error } = await sb.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { error } = await sb.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    msg("Não foi possível entrar: " + error.message);
-  }
+  if (error) msg("Não foi possível entrar: " + error.message);
 }
 
 async function forgotPassword() {
@@ -199,10 +177,7 @@ async function forgotPassword() {
     return;
   }
 
-  msg(
-    "Solicitação enviada! Verifique seu e-mail e a caixa de spam.",
-    true
-  );
+  msg("Solicitação enviada! Verifique seu e-mail e a caixa de spam.", true);
 }
 
 function showPasswordChange() {
@@ -210,11 +185,9 @@ function showPasswordChange() {
   show("gate");
 
   $("#gateTitle").textContent = "Criar nova senha";
-  $("#gateText").textContent =
-    "Digite sua nova senha para recuperar o acesso.";
+  $("#gateText").textContent = "Digite sua nova senha para recuperar o acesso.";
 
   const card = $("#gate").querySelector(".card");
-
   let form = $("#passwordRecoveryForm");
 
   if (!form) {
@@ -246,7 +219,6 @@ function showPasswordChange() {
 
     form.append(label, button, feedback);
     card.appendChild(form);
-
     form.addEventListener("submit", updatePassword);
   }
 
@@ -261,8 +233,7 @@ async function updatePassword(event) {
   const feedback = $("#recoveryMsg");
 
   if (password.length < 8) {
-    feedback.textContent =
-      "A senha precisa ter pelo menos 8 caracteres.";
+    feedback.textContent = "A senha precisa ter pelo menos 8 caracteres.";
     feedback.className = "msg err";
     return;
   }
@@ -273,20 +244,15 @@ async function updatePassword(event) {
   const { error } = await sb.auth.updateUser({ password });
 
   if (error) {
-    feedback.textContent =
-      "Erro ao atualizar senha: " + error.message;
+    feedback.textContent = "Erro ao atualizar senha: " + error.message;
     feedback.className = "msg err";
     return;
   }
 
   recoveryMode = false;
-  feedback.textContent = "Senha atualizada com sucesso!";
-  feedback.className = "msg ok";
-
   await sb.auth.signOut();
 
   $("#passwordRecoveryForm").classList.add("hidden");
-
   show("auth");
   changeTab(true);
   msg("Senha alterada! Entre com sua nova senha.", true);
@@ -302,14 +268,7 @@ async function signup(event) {
   const sector = $("#sSector").value.trim();
   const requestedRole = $("#sRole").value;
 
-  if (
-    !fullName ||
-    !corpId ||
-    !email ||
-    !password ||
-    !sector ||
-    !requestedRole
-  ) {
+  if (!fullName || !corpId || !email || !password || !sector || !requestedRole) {
     msg("Preencha todos os campos.");
     return;
   }
@@ -341,11 +300,9 @@ async function signup(event) {
   });
 
   if (error) {
-    if (/duplicate|unique|already registered/i.test(error.message)) {
-      msg("Este e-mail ou identificador já está cadastrado.");
-    } else {
-      msg("Erro no cadastro: " + error.message);
-    }
+    msg(/duplicate|unique|already registered/i.test(error.message)
+      ? "Este e-mail ou identificador já está cadastrado."
+      : "Erro no cadastro: " + error.message);
     return;
   }
 
@@ -356,10 +313,7 @@ async function signup(event) {
   }
 
   changeTab(true);
-  msg(
-    "Solicitação enviada! Confirme seu e-mail e aguarde a aprovação.",
-    true
-  );
+  msg("Solicitação enviada! Confirme seu e-mail e aguarde a aprovação.", true);
 }
 
 async function logout() {
@@ -367,9 +321,7 @@ async function logout() {
 
   const { error } = await sb.auth.signOut();
 
-  if (error) {
-    toast("Não foi possível sair da conta.");
-  }
+  if (error) toast("Não foi possível sair da conta.");
 }
 
 async function findProfile(userId) {
@@ -380,26 +332,20 @@ async function findProfile(userId) {
     .maybeSingle();
 
   if (error) {
-    console.error("Erro na consulta de profiles:", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-      userId
-    });
-
-    throw new Error(
-      `Falha ao consultar o perfil (${error.code || "sem código"}): ${error.message}`
-    );
+    console.error("Erro na consulta de profiles:", error);
+    throw new Error(`Falha ao consultar o perfil (${error.code || "sem código"}): ${error.message}`);
   }
 
   return data;
 }
 
 async function start(session) {
-  if (recoveryMode || starting) return;
+  if (recoveryMode) return;
+
+  const request = ++startRequest;
 
   if (!session) {
+    starting = false;
     ctx = null;
     currentUserId = null;
     show("auth");
@@ -413,36 +359,35 @@ async function start(session) {
     return;
   }
 
+  if (starting) {
+    starting = false;
+  }
+
   starting = true;
   currentUserId = userId;
   show("boot");
 
   try {
-    const { data: userData, error: userError } =
-      await sb.auth.getUser();
+    const { data: userData, error: userError } = await sb.auth.getUser();
+
+    if (request !== startRequest) return;
 
     if (userError || !userData?.user) {
-      throw new Error(
-        userError?.message || "Não foi possível confirmar o usuário autenticado."
-      );
+      throw new Error(userError?.message || "Não foi possível confirmar o usuário autenticado.");
     }
 
     if (userData.user.id !== userId) {
-      throw new Error(
-        "O identificador da sessão não corresponde ao usuário autenticado."
-      );
+      throw new Error("O identificador da sessão não corresponde ao usuário autenticado.");
     }
 
     const profile = await findProfile(userId);
 
+    if (request !== startRequest) return;
+
     if (!profile) {
       ctx = null;
       currentUserId = null;
-
-      showGate(
-        "Perfil não localizado",
-        `A conta está autenticada, mas a consulta não retornou o perfil ${userId}. Verifique as permissões de leitura da tabela profiles (RLS).`
-      );
+      showGate("Perfil não localizado", "A conta está autenticada, mas a consulta não retornou seu perfil. Verifique as permissões de leitura da tabela profiles (RLS).");
       return;
     }
 
@@ -450,87 +395,60 @@ async function start(session) {
 
     if (["pendente", "aguardando"].includes(status)) {
       ctx = null;
-      showGate(
-        "Cadastro em análise",
-        "Sua solicitação foi recebida e aguarda aprovação de um administrador."
-      );
+      showGate("Cadastro em análise", "Sua solicitação foi recebida e aguarda aprovação de um administrador.");
       return;
     }
 
     if (status === "recusado") {
       ctx = null;
-      showGate(
-        "Solicitação recusada",
-        "Seu cadastro não foi aprovado. Procure um administrador."
-      );
+      showGate("Solicitação recusada", "Seu cadastro não foi aprovado. Procure um administrador.");
       return;
     }
 
     if (["suspenso", "inativo"].includes(status)) {
       ctx = null;
-      showGate(
-        "Acesso suspenso",
-        "Seu acesso está suspenso ou inativo. Procure um administrador."
-      );
+      showGate("Acesso suspenso", "Seu acesso está suspenso ou inativo. Procure um administrador.");
       return;
     }
 
     if (status !== "ativo") {
       ctx = null;
-      showGate(
-        "Acesso não liberado",
-        "O status do seu cadastro não permite entrar no sistema."
-      );
+      showGate("Acesso não liberado", "O status do seu cadastro não permite entrar no sistema.");
       return;
     }
 
     if (!profile.role) {
       ctx = null;
-      showGate(
-        "Função não definida",
-        "Seu perfil ainda não possui uma função atribuída."
-      );
+      showGate("Função não definida", "Seu perfil ainda não possui uma função atribuída.");
       return;
     }
 
-    ctx = {
-      sb,
-      profile,
-      toast
-    };
+    ctx = { sb, profile, toast };
 
-    $("#meName").textContent =
-      profile.full_name || userData.user.email || "Usuário";
-
-    $("#meRole").textContent =
-      `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
+    $("#meName").textContent = profile.full_name || userData.user.email || "Usuário";
+    $("#meRole").textContent = `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
 
     buildMenu();
     show("app");
     await route();
 
   } catch (error) {
-    console.error("Erro ao carregar perfil:", error);
+    if (request !== startRequest) return;
 
+    console.error("Erro ao carregar perfil:", error);
     ctx = null;
     currentUserId = null;
-
-    showGate(
-      "Erro ao consultar perfil",
-      error.message || "Não foi possível consultar seu perfil."
-    );
+    showGate("Erro ao consultar perfil", error.message || "Não foi possível consultar seu perfil.");
 
   } finally {
-    starting = false;
+    if (request === startRequest) starting = false;
   }
 }
 
 function allowedModules() {
   if (!ctx) return [];
-
-  return MODULES.filter(
-    (module) =>
-      !module.roles || module.roles.includes(ctx.profile.role)
+  return MODULES.filter(module =>
+    !module.roles || module.roles.includes(ctx.profile.role)
   );
 }
 
@@ -540,9 +458,8 @@ function buildMenu() {
 
   nav.innerHTML = "";
 
-  allowedModules().forEach((module) => {
+  allowedModules().forEach(module => {
     const link = document.createElement("a");
-
     link.href = "#/" + module.id;
     link.dataset.id = module.id;
 
@@ -563,20 +480,18 @@ async function route() {
   const modules = allowedModules();
 
   if (!modules.length) {
-    $("#view").innerHTML =
-      "<div class='empty'><h3>Nenhum módulo disponível</h3><p>Seu perfil ainda não possui módulos liberados.</p></div>";
+    $("#view").innerHTML = "<div class='empty'><h3>Nenhum módulo disponível</h3><p>Seu perfil ainda não possui módulos liberados.</p></div>";
     return;
   }
 
   const module =
-    modules.find((item) => "#/" + item.id === location.hash) ||
-    modules[0];
+    modules.find(item => "#/" + item.id === location.hash) || modules[0];
 
   if (location.hash !== "#/" + module.id) {
     history.replaceState(null, "", "#/" + module.id);
   }
 
-  document.querySelectorAll("#nav a").forEach((link) => {
+  document.querySelectorAll("#nav a").forEach(link => {
     link.classList.toggle("on", link.dataset.id === module.id);
   });
 
@@ -584,7 +499,6 @@ async function route() {
   $("#side").classList.remove("open");
 
   const view = $("#view");
-
   view.classList.remove("in");
   view.innerHTML = '<div class="spinner"></div>';
 
@@ -605,12 +519,8 @@ async function route() {
 
   } catch (error) {
     console.error("Erro no módulo:", error);
-
-    view.innerHTML =
-      "<div class='empty'><h3>Erro ao carregar</h3><p></p></div>";
-
-    view.querySelector("p").textContent =
-      error.message || "Erro inesperado.";
+    view.innerHTML = "<div class='empty'><h3>Erro ao carregar</h3><p></p></div>";
+    view.querySelector("p").textContent = error.message || "Erro inesperado.";
   }
 
   requestAnimationFrame(() => view.classList.add("in"));
