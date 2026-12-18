@@ -1,0 +1,97 @@
+const $ = (s, root=document) => root.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => v ? new Date(v).toLocaleDateString("pt-BR") : "—";
+const statusOptions = ["Pendente","Em andamento","Concluído","Cancelado"];
+const sectors = ["Recebimento","Armazenagem","Picking","Packing","Expedição","Qualidade","Inventário","Cubscan","Treinamento","Onboarding","Atendimento aos colaboradores"];
+const fields = {
+  occurrences: [
+    ["sector","Setor","select",sectors],["type","Tipo de ocorrência","text"],["description","Descrição","textarea"],
+    ["impact","Impacto","textarea"],["improvement_idea","Ideia de melhoria","textarea"],
+    ["responsible","Responsável","text"],["status","Status","select",statusOptions]
+  ],
+  action_plans: [
+    ["title","Título do plano","text"],["description","Descrição / ação","textarea"],
+    ["responsible","Responsável","text"],["due_date","Prazo","date"],["status","Status","select",statusOptions]
+  ],
+  quality_audits: [
+    ["title","Auditoria","text"],["sector","Setor","select",sectors],["auditor","Auditor responsável","text"],
+    ["findings","Constatações","textarea"],["score","Pontuação (%)","number"],["status","Status","select",["Planejada","Em andamento","Concluída"]]
+  ],
+  continuous_improvements: [
+    ["title","Oportunidade de melhoria","text"],["sector","Setor","select",sectors],
+    ["problem","Problema identificado","textarea"],["proposal","Proposta de melhoria","textarea"],
+    ["expected_impact","Impacto esperado","textarea"],["responsible","Responsável","text"],
+    ["status","Status","select",statusOptions]
+  ]
+};
+const tableTitles = {occurrences:"Ocorrências",action_plans:"Planos de ação",quality_audits:"Auditorias",continuous_improvements:"Melhoria contínua"};
+function fieldHTML([key,label,type,opts], value="") {
+  const val = esc(value);
+  if(type==="textarea") return `<label>${label}<textarea name="${key}" rows="3" required>${val}</textarea></label>`;
+  if(type==="select") return `<label>${label}<select name="${key}" required><option value="">Selecione</option>${opts.map(x=>`<option ${x===value?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
+  return `<label>${label}<input name="${key}" type="${type}" value="${val}" ${type==="number"?'min="0" max="100"':''} required></label>`;
+}
+function shell(title, subtitle, actions="") {
+ return `<div class="module-head"><div><div class="eyebrow">QUALITY INTELLIGENCE</div><h2>${title}</h2><p>${subtitle}</p></div><div class="module-actions">${actions}</div></div>`;
+}
+function notify(ctx, text) { if(ctx.toast) ctx.toast(text); }
+async function loadRows(ctx, table, fieldsToSelect="*") {
+ const {data,error}=await ctx.sb.from(table).select(fieldsToSelect).order("created_at",{ascending:false}).limit(250);
+ if(error) throw error;
+ return data||[];
+}
+function tableHTML(table, rows, filter="") {
+ const defs=fields[table], q=filter.toLowerCase();
+ const filtered=rows.filter(row=>Object.values(row).some(v=>String(v??"").toLowerCase().includes(q)));
+ if(!filtered.length) return '<div class="empty-state"><div class="empty-icon">⌕</div><b>Nenhum registro encontrado</b><p>Cadastre o primeiro item ou ajuste sua busca.</p></div>';
+ return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Registro</th>${defs.slice(0,4).map(f=>`<th>${f[1]}</th>`).join("")}<th>Status</th><th>Ações</th></tr></thead><tbody>${filtered.map(row=>{
+ const first=row.title||row.type||row.description||row.id;
+ return `<tr><td><b>${esc(String(first).slice(0,55))}</b><small>${fmt(row.created_at)}</small></td>${defs.slice(0,4).map(f=>`<td>${esc(row[f[0]]||"—")}</td>`).join("")}<td><span class="status-pill">${esc(row.status||"—")}</span></td><td><button class="table-action" data-edit="${esc(row.id)}">Editar</button><button class="table-action danger" data-delete="${esc(row.id)}">Excluir</button></td></tr>`;
+ }).join("")}</tbody></table></div>`;
+}
+async function crudModule(view,ctx,table,subtitle) {
+ const title=tableTitles[table], defs=fields[table]; let rows=[], editing=null;
+ view.innerHTML=shell(title,subtitle,`<button class="btn primary-btn" id="newRecord">＋ Novo registro</button>`)+
+ `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
+ const modal=$("#recordModal",view), form=$("#recordForm",view), records=$("#records",view);
+ function open(row=null){editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(input) input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"Planejada":"Pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
+ function close(){modal.classList.add("hidden")}
+ async function refresh(){rows=await loadRows(ctx,table);$("#recordCount",view).textContent=rows.length+" registro(s)";$("#moduleStats",view).innerHTML=`<div class="mini-stat"><small>Total</small><b>${rows.length}</b></div><div class="mini-stat"><small>Pendentes / planejadas</small><b>${rows.filter(r=>["Pendente","Planejada","pendente","planejada"].includes(r.status)).length}</b></div><div class="mini-stat"><small>Concluídos</small><b>${rows.filter(r=>["Concluído","Concluida","concluída","concluido"].includes(r.status)).length}</b></div>`;render()}
+ function render(){records.innerHTML=tableHTML(table,rows,$("#searchRows",view).value);records.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>open(rows.find(r=>String(r.id)===b.dataset.edit))));records.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>remove(b.dataset.delete)))}
+ async function remove(id){if(!confirm("Excluir este registro? Esta ação não pode ser desfeita."))return;const {error}=await ctx.sb.from(table).delete().eq("id",id);if(error){notify(ctx,"Não foi possível excluir: "+error.message);return}notify(ctx,"Registro excluído.");await refresh()}
+ $("#newRecord",view).addEventListener("click",()=>open());$("#closeModal",view).addEventListener("click",close);$("#cancelRecord",view).addEventListener("click",close);$("#searchRows",view).addEventListener("input",render);
+ form.addEventListener("submit",async e=>{e.preventDefault();const payload=Object.fromEntries(defs.map(([key])=>[key,form.elements[key].value.trim()]));if(payload.score!=="undefined"&&"score" in payload)payload.score=Number(payload.score);let req=editing?ctx.sb.from(table).update(payload).eq("id",editing.id):ctx.sb.from(table).insert(payload);const {error}=await req;if(error){$("#formError",view).textContent="Erro ao salvar: "+error.message;return}close();notify(ctx,editing?"Registro atualizado.":"Registro criado.");await refresh()});
+ await refresh();
+}
+export const renderOccurrences=(v,c)=>crudModule(v,c,"occurrences","Registre desvios, impactos e oportunidades identificadas na operação.");
+export const renderPlans=(v,c)=>crudModule(v,c,"action_plans","Organize ações corretivas, responsáveis, prazos e acompanhamento.");
+export const renderAudits=(v,c)=>crudModule(v,c,"quality_audits","Planeje auditorias, registre constatações e acompanhe resultados.");
+export const renderImprovements=(v,c)=>crudModule(v,c,"continuous_improvements","Transforme problemas operacionais em propostas de melhoria.");
+export async function renderReports(view,ctx){
+ view.innerHTML=shell("Relatórios","Visão consolidada dos registros de qualidade.")+'<div class="grid" id="reportCards"><div class="panel">Carregando indicadores...</div></div><section class="panel report-panel"><h3>Resumo por setor</h3><div id="sectorReport"></div><button class="btn primary-btn export-btn" id="exportCsv">Exportar ocorrências em CSV</button></section>';
+ const tables=["occurrences","action_plans","quality_audits","continuous_improvements"], results=await Promise.all(tables.map(t=>ctx.sb.from(t).select("*")));
+ const errors=results.filter(r=>r.error);if(errors.length){$("#reportCards",view).innerHTML='<div class="empty">Não foi possível consultar todos os módulos: '+esc(errors[0].error.message)+'</div>';return}
+ const data=Object.fromEntries(tables.map((t,i)=>[t,results[i].data||[]]));
+ $("#reportCards",view).innerHTML=tables.map((t,i)=>`<div class="mini-stat report-stat"><small>${tableTitles[t]}</small><b>${data[t].length}</b><span>Registros encontrados</span></div>`).join("");
+ const sectorsCount={};data.occurrences.forEach(r=>{const s=r.sector||"Não informado";sectorsCount[s]=(sectorsCount[s]||0)+1});
+ $("#sectorReport",view).innerHTML=Object.entries(sectorsCount).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="bar-row"><span>${esc(s)}</span><div><i style="width:${Math.max(4,n/Math.max(...Object.values(sectorsCount))*100)}%"></i></div><b>${n}</b></div>`).join("")||"<p>Sem ocorrências para consolidar.</p>";
+ $("#exportCsv",view).addEventListener("click",()=>{const rows=data.occurrences, cols=["created_at","sector","type","description","impact","improvement_idea","responsible","status"];const csv=[cols.join(";"),...rows.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(";"))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="QI-relatorio-ocorrencias.csv";a.click();URL.revokeObjectURL(a.href)});
+}
+export async function renderUsers(view,ctx){
+ view.innerHTML=shell("Gestão de usuários","Aprove solicitações e gerencie funções e setores.")+'<section class="panel"><div class="panel-toolbar"><b>Usuários cadastrados</b><input id="userSearch" class="search-input" placeholder="Buscar por nome ou e-mail"></div><div id="usersList">Carregando...</div></section>';
+ const {data,error}=await ctx.sb.from("profiles").select("*").order("created_at",{ascending:false}).limit(300);
+ if(error){$("#usersList",view).textContent="Erro ao consultar profiles: "+error.message;return}
+ let users=data||[];
+ const render=()=>{$("#usersList",view).innerHTML=users.filter(u=>[u.full_name,u.corp_id,u.sector,u.role,u.status].join(" ").toLowerCase().includes($("#userSearch",view).value.toLowerCase())).map(u=>`<div class="user-row"><div class="user-avatar">${esc((u.full_name||"U").slice(0,1).toUpperCase())}</div><div class="user-main"><b>${esc(u.full_name||"Sem nome")}</b><small>${esc(u.corp_id||"Sem ID")} · ${esc(u.sector||"Sem setor")} · ${esc(u.status||"Sem status")}</small></div><select data-role="${esc(u.id)}">${["ps","tl","rep","gestor","qualidade","administrador"].map(x=>`<option value="${x}" ${u.role===x?"selected":""}>${x.toUpperCase()}</option>`).join("")}</select><select data-status="${esc(u.id)}">${["pendente","ativo","recusado","suspenso"].map(x=>`<option value="${x}" ${u.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="btn primary-btn save-user" data-id="${esc(u.id)}">Salvar</button></div>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
+ view.querySelectorAll(".save-user").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.id,role=view.querySelector(`[data-role="${CSS.escape(id)}"]`).value,status=view.querySelector(`[data-status="${CSS.escape(id)}"]`).value;const {error}=await ctx.sb.from("profiles").update({role,status}).eq("id",id);if(error){notify(ctx,"Falha ao atualizar: "+error.message);return}notify(ctx,"Usuário atualizado.");users=users.map(u=>u.id===id?{...u,role,status}:u);render()}))}
+ $("#userSearch",view).addEventListener("input",render);render();
+}
+export async function renderAdmin(view,ctx){
+ view.innerHTML=shell("Administração","Configurações e integridade do ambiente QI.")+`<div class="grid"><div class="panel"><div class="eyebrow">SESSÃO</div><h3>Conta conectada</h3><p>${esc(ctx.profile.full_name||"Usuário")}</p><small>${esc(ctx.profile.role||"")}</small></div><div class="panel"><div class="eyebrow">ACESSO</div><h3>Permissões</h3><p>As permissões de dados são aplicadas pelo Supabase RLS. O menu não substitui as políticas do banco.</p></div><div class="panel"><div class="eyebrow">SISTEMA</div><h3>Quality Intelligence</h3><p>Ambiente de gestão da qualidade operacional.</p></div></div>`;
+}
+export async function renderData(view,ctx){
+ view.innerHTML=shell("Central de dados","Consulte os principais conjuntos de dados disponíveis.")+'<div class="grid" id="dataCards"></div>';
+ const names=["profiles","occurrences","action_plans","quality_audits","continuous_improvements"];
+ const results=await Promise.all(names.map(t=>ctx.sb.from(t).select("*",{count:"exact",head:true})));
+ $("#dataCards",view).innerHTML=names.map((t,i)=>`<div class="panel data-card"><small>${t}</small><b>${results[i].count??"—"}</b><span>${results[i].error?esc(results[i].error.message):"Tabela acessível"}</span></div>`).join("");
+}
