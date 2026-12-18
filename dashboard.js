@@ -1,7 +1,7 @@
 const fmt = n => new Intl.NumberFormat("pt-BR").format(n || 0);
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date = v => v ? new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}) : "—";
-const day = v => { const d=new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+const day = v => { if(!v)return null; const raw=String(v); const dateOnly=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw); const d=dateOnly?new Date(Number(raw.slice(0,4)),Number(raw.slice(5,7))-1,Number(raw.slice(8,10))):new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
 const statusKey = v => String(v || "sem status").trim().toLocaleLowerCase("pt-BR");
 
 export async function render(view,ctx){
@@ -42,7 +42,7 @@ export async function render(view,ctx){
   ["continuous_improvements","id,created_at,title,sector,problem,proposal,responsible,status"]
  ];
  const loaded=await Promise.all(sources.map(async ([table,columns])=>{
-  try{const result=await ctx.sb.from(table).select(columns).order("created_at",{ascending:false}).limit(1000);return {table,rows:result.data||[],error:result.error};}
+  try{const rows=[];const pageSize=1000;let offset=0;while(true){const result=await ctx.sb.from(table).select(columns).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+pageSize-1);if(result.error)return {table,rows,error:result.error};const page=result.data||[];rows.push(...page);if(page.length<pageSize)break;offset+=pageSize;}return {table,rows,error:null};}
   catch(error){return {table,rows:[],error};}
  }));
  const byTable=Object.fromEntries(loaded.map(x=>[x.table,x]));
@@ -56,7 +56,7 @@ export async function render(view,ctx){
  const isClosed=s=>["concluído","concluida","concluída","concluido","cancelado","fechado","resolvido"].includes(statusKey(s));
  function filtered(table){
   const rows=byTable[table].rows, days=periodSelect.value==="all"?null:Number(periodSelect.value), chosen=sectorSelect.value, cutoff=days?Date.now()-days*86400000:0;
-  return rows.filter(r=>{const d=day(r.created_at);return (!days||(d&&d.getTime()>=cutoff))&&(!chosen||!r.sector||r.sector===chosen)});
+  return rows.filter(r=>{const d=day(r.created_at);return (!days||(d&&d.getTime()>=cutoff))&&(!chosen||r.sector===chosen)});
  }
  function renderData(){
   const occ=filtered("occurrences"),plans=filtered("action_plans"),audits=filtered("quality_audits"),improvements=filtered("continuous_improvements");
