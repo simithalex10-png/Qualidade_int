@@ -10,73 +10,69 @@
 </head>
 <body>
 
-  <div id="boot" class="center">
-    <div class="spinner"></div>
+  <div id="boot" class="screen">
+    <div class="loading-box">
+      <div class="brand-symbol">QI</div>
+      <h2>Quality Intelligence</h2>
+      <p>Carregando sistema...</p>
+      <div class="spinner"></div>
+    </div>
   </div>
 
-  <section id="auth" class="center hidden">
-    <div class="card auth-card">
+  <section id="auth" class="screen hidden">
+    <div class="auth-layout">
 
-      <div class="brand">
-        <span class="logo">QI</span>
-        <div>
-          <b>Quality Intelligence</b>
-          <small>Gestão da qualidade operacional</small>
+      <div class="auth-brand">
+        <div class="brand-symbol">QI</div>
+        <h1>Quality Intelligence</h1>
+        <p>Gestão da qualidade operacional</p>
+        <div class="brand-footer">QUALIDADE · OPERAÇÃO · MELHORIA CONTÍNUA</div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-heading">
+          <span class="eyebrow">SISTEMA DE GESTÃO</span>
+          <h2>Acesse sua conta</h2>
+          <p>Entre para acompanhar a qualidade operacional.</p>
         </div>
-      </div>
 
-      <div class="tabs">
-        <button id="tabLogin" class="on" type="button">Entrar</button>
-        <button id="tabSignup" type="button">Solicitar cadastro</button>
-      </div>
+        <div class="auth-tabs">
+          <button id="tabLogin" class="on" type="button">Entrar</button>
+          <button id="tabSignup" type="button">Solicitar cadastro</button>
+        </div>
 
-      <form id="loginForm">
-        <label>
-          E-mail
+        <form id="loginForm">
+          <label for="lEmail">E-mail</label>
           <input type="email" id="lEmail" required autocomplete="username">
-        </label>
 
-        <label>
-          Senha
+          <label for="lPass">Senha</label>
           <input type="password" id="lPass" required autocomplete="current-password">
-        </label>
 
-        <button class="btn" type="submit">Entrar</button>
-        <button id="forgotPassword" class="text-button" type="button">
-          Esqueci minha senha
-        </button>
-      </form>
+          <button class="primary-btn" type="submit">Entrar</button>
+          <button id="forgotPassword" class="secondary-btn" type="button">
+            Esqueci minha senha
+          </button>
+        </form>
 
-      <form id="signupForm" class="hidden">
-        <label>
-          Nome completo
+        <form id="signupForm" class="hidden">
+          <label for="sName">Nome completo</label>
           <input id="sName" required minlength="3">
-        </label>
 
-        <label>
-          Identificador (S ou WM)
+          <label for="sCorp">Identificador (S ou WM)</label>
           <input id="sCorp" required placeholder="Ex.: S123456">
-          <small>Identifica você no sistema. Não é sua senha.</small>
-        </label>
+          <p class="form-note">Identifica você no sistema. Não é sua senha.</p>
 
-        <label>
-          E-mail
+          <label for="sEmail">E-mail</label>
           <input type="email" id="sEmail" required>
-        </label>
 
-        <label>
-          Senha (mínimo 8 caracteres)
+          <label for="sPass">Senha (mínimo 8 caracteres)</label>
           <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
-        </label>
 
-        <label>
-          Setor
+          <label for="sSector">Setor</label>
           <input id="sSector" list="sectors" required>
           <datalist id="sectors"></datalist>
-        </label>
 
-        <label>
-          Função solicitada
+          <label for="sRole">Função solicitada</label>
           <select id="sRole" required>
             <option value="ps">PS (Problem Solver)</option>
             <option value="tl">TL (Team Leader)</option>
@@ -85,48 +81,70 @@
             <option value="qualidade">Qualidade</option>
             <option value="administrador">Administrador</option>
           </select>
-          <small>A função será liberada após aprovação.</small>
-        </label>
 
-        <button class="btn" type="submit">Enviar solicitação</button>
-      </form>
+          <p class="form-note">A função será liberada após aprovação.</p>
+          <button class="primary-btn" type="submit">Enviar solicitação</button>
+        </form>
 
-      <p id="authMsg" class="msg" role="alert"></p>
+        <p id="authMsg" class="msg" role="alert"></p>
+
+        <div class="auth-security">
+          Acesso restrito a usuários autorizados.
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="gate" class="center hidden">
-    <div class="card auth-card">
+  <section id="gate" class="screen hidden">
+    <div class="gate-card">
+      <div class="brand-symbol">QI</div>
       <h2 id="gateTitle"></h2>
       <p id="gateText"></p>
-      <button class="btn ghost" id="gateOut" type="button">Sair</button>
+      <button class="secondary-btn" id="gateOut" type="button">Sair</button>
     </div>
   </section>
 
   <div id="app" class="hidden">
-    <aside id="side">
-      <div class="brand">
-        <span class="logo">QI</span>
-        <b>Quality Intelligence</b>
-      </div>
+    <div class="app-layout">
 
-      <nav id="nav"></nav>
+      <aside id="side" class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-symbol small">QI</div>
+          <div>
+            <strong>Quality Intelligence</strong>
+            <span>GESTÃO DA QUALIDADE</span>
+          </div>
+        </div>
 
-      <div class="me">
-        <div id="meName"></div>
-        <small id="meRole"></small>
-        <button class="btn ghost" id="logout" type="button">Sair</button>
-      </div>
-    </aside>
+        <div class="sidebar-label">MENU PRINCIPAL</div>
+        <nav id="nav"></nav>
 
-    <main>
-      <header>
-        <button id="menuBtn" class="ghost-icon" type="button" aria-label="Menu">☰</button>
-        <h1 id="pageTitle"></h1>
-      </header>
+        <div class="sidebar-bottom">
+          <div class="user-info">
+            <div class="user-avatar">QI</div>
+            <div class="user-details">
+              <strong id="meName"></strong>
+              <span id="meRole"></span>
+            </div>
+          </div>
+          <button class="logout-btn" id="logout" type="button">Sair</button>
+        </div>
+      </aside>
 
-      <div id="view" class="view"></div>
-    </main>
+      <main class="main-content">
+        <header class="topbar">
+          <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
+          <h1 id="pageTitle"></h1>
+          <div class="topbar-status">
+            <span class="status-dot"></span>
+            Sistema
+          </div>
+        </header>
+
+        <div id="view" class="view-content"></div>
+      </main>
+
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
