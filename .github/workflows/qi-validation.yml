@@ -25,6 +25,7 @@ jobs:
           node --input-type=module --check < registry.js
           node --input-type=module --check < modules.js
           node --input-type=module --check < dashboard.js
+          node --input-type=module --check < charts.js
           node --check experience.js
       - name: Validate site assets and critical UI
         run: node scripts/validate.mjs
