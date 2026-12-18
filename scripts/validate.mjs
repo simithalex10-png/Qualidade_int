@@ -53,8 +53,8 @@ const jsFiles = ["app.js", "registry.js", "modules.js", "dashboard.js", "charts.
 for (const source of jsFiles) {
   const code = read(source);
   const imports = [
-    ...[...code.matchAll(/(?:from\\s*|import\\s*)["']\\.\\/([^"']+)["']/g)].map((m) => m[1]),
-    ...[...code.matchAll(/import\\(["']\\.\\/([^"']+)["']\\)/g)].map((m) => m[1])
+    ...[...code.matchAll(/(?:from\s*|import\s*)["']\.\/([^"']+)["']/g)].map((m) => m[1]),
+    ...[...code.matchAll(/import\(["']\.\/([^"']+)["']\)/g)].map((m) => m[1])
   ];
   for (const target of imports) {
     const path = target.split("?")[0];
