@@ -7,7 +7,7 @@ export const MODULES = [
  {id:"planos",title:"Planos de ação",icon:"✔",roles:["gestor","qualidade","tl","rep","administrador"],render:renderPlans},
  {id:"auditorias",title:"Auditorias",icon:"☑",roles:STAFF,render:renderAudits},
  {id:"melhoria",title:"Melhoria contínua",icon:"↻",roles:ALL,render:renderImprovements},
- {id:"dados",title:"Central de dados",icon:"▤",roles:["gestor","qualidade","administrador"],render:renderData},
+ {id:"dados",title:"Central de dados",icon:"▤",roles:["administrador"],render:renderData},
  {id:"relatorios",title:"Relatórios",icon:"▥",roles:["gestor","qualidade","administrador"],render:renderReports},
  {id:"usuarios",title:"Gestão de usuários",icon:"☺",roles:["administrador"],render:renderUsers},
  {id:"admin",title:"Administração",icon:"⚙",roles:["administrador"],render:renderAdmin}
