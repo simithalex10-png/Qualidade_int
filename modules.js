@@ -27,9 +27,11 @@ const fields = {
 const tableTitles = {occurrences:"Ocorrências",action_plans:"Planos de ação",quality_audits:"Auditorias",continuous_improvements:"Melhoria contínua"};
 function fieldHTML([key,label,type,opts], value="") {
   const val = esc(value);
-  if(type==="textarea") return `<label>${label}<textarea name="${key}" rows="3" required>${val}</textarea></label>`;
-  if(type==="select") return `<label>${label}<select name="${key}" required><option value="">Selecione</option>${opts.map(x=>`<option ${x===value?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
-  return `<label>${label}<input name="${key}" type="${type}" value="${val}" ${type==="number"?'min="0" max="100"':''} required></label>`;
+  const optional = ["impact","improvement_idea","responsible"].includes(key);
+  const required = optional ? "" : "required";
+  if(type==="textarea") return "<label>"+label+"<textarea name=\""+key+"\" rows=\"3\" "+required+">"+val+"</textarea></label>";
+  if(type==="select") return "<label>"+label+"<select name=\""+key+"\" "+required+"><option value=\"\">Selecione</option>"+opts.map(x=>"<option "+(x===value?"selected":"")+">"+esc(x)+"</option>").join("")+"</select></label>";
+  return "<label>"+label+"<input name=\""+key+"\" type=\""+type+"\" value=\""+val+"\" "+(type==="number"?"min=\"0\" max=\"100\"":"")+" "+required+"></label>";
 }
 function shell(title, subtitle, actions="") {
  return `<div class="module-head"><div><div class="eyebrow">QUALITY INTELLIGENCE</div><h2>${title}</h2><p>${subtitle}</p></div><div class="module-actions">${actions}</div></div>`;
@@ -65,15 +67,24 @@ async function crudModule(view,ctx,table,subtitle) {
  $("#newRecord",view).addEventListener("click",()=>open());$("#closeModal",view).addEventListener("click",close);$("#cancelRecord",view).addEventListener("click",close);$("#searchRows",view).addEventListener("input",render);
  form.addEventListener("submit",async e=>{
   e.preventDefault();
+  const saveButton=form.querySelector("button[type=submit]");
+  if(saveButton?.disabled) return;
   const payload=Object.fromEntries(defs.map(([key])=>[key,form.elements[key].value.trim()]));
   if("score" in payload) payload.score=Number(payload.score);
   const wasEditing=!!editing;
+  if(saveButton){saveButton.disabled=true;saveButton.textContent="Salvando..."}
+  $("#formError",view).textContent="";
   try{
    const req=wasEditing?ctx.sb.from(table).update(payload).eq("id",editing.id):ctx.sb.from(table).insert(payload);
    const {error}=await req;
    if(error) throw error;
    close();notify(ctx,wasEditing?"Registro atualizado.":"Registro criado.");await refresh();
-  }catch(error){$("#formError",view).textContent="Erro ao salvar: "+(error.message||"Falha inesperada.");}
+  }catch(error){
+   const detail=[error?.code?"Código "+error.code:"",error?.message||"Falha inesperada.",error?.details||"",error?.hint?"Orientação: "+error.hint:""].filter(Boolean).join(" · ");
+   $("#formError",view).textContent="Erro ao salvar: "+detail;
+  }finally{
+   if(saveButton){saveButton.disabled=false;saveButton.textContent="Salvar registro"}
+  }
  });
  await refresh();
 }
