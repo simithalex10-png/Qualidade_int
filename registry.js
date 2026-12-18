@@ -1,8 +1,8 @@
-import { renderOccurrences, renderPlans, renderAudits, renderImprovements, renderReports, renderUsers, renderAdmin, renderData } from "./modules.js";
+import { renderOccurrences, renderPlans, renderAudits, renderImprovements, renderReports, renderUsers, renderAdmin, renderData } from "./modules.js?v=3";
 const ALL = null;
 const STAFF = ["tl","rep","gestor","qualidade","administrador"];
 export const MODULES = [
- {id:"dashboard",title:"Dashboard",icon:"▦",roles:ALL,load:()=>import("./dashboard.js")},
+ {id:"dashboard",title:"Dashboard",icon:"▦",roles:ALL,load:()=>import("./dashboard.js?v=3")},
  {id:"ocorrencias",title:"Ocorrências",icon:"⚑",roles:ALL,render:renderOccurrences},
  {id:"planos",title:"Planos de ação",icon:"✔",roles:["ps","gestor","qualidade","tl","rep","administrador"],render:renderPlans},
  {id:"auditorias",title:"Auditorias",icon:"☑",roles:STAFF,render:renderAudits},
