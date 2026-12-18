@@ -89,6 +89,7 @@ alter table public.occurrences
 
 alter table public.action_plans
   add column if not exists title text,
+  add column if not exists sector text,
   add column if not exists description text,
   add column if not exists responsible text,
   add column if not exists due_date date,
