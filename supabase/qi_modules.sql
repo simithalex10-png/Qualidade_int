@@ -7,7 +7,7 @@ create table if not exists public.quality_audits (
   auditor text not null,
   findings text not null,
   score numeric(5,2) check (score between 0 and 100),
-  status text not null default 'Planejada',
+  status text not null default 'planejada',
   created_at timestamptz not null default now(),
   created_by uuid not null default auth.uid() references auth.users(id)
 );
@@ -19,7 +19,7 @@ create table if not exists public.continuous_improvements (
   proposal text not null,
   expected_impact text not null,
   responsible text not null,
-  status text not null default 'Pendente',
+  status text not null default 'pendente',
   created_at timestamptz not null default now(),
   created_by uuid not null default auth.uid() references auth.users(id)
 );
