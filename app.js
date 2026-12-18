@@ -1,5 +1,5 @@
 
-import { MODULES } from "./registry.js?v=6";
+import { MODULES } from "./registry.js?v=7";
 
 const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
@@ -151,11 +151,18 @@ async function login(event) {
     return;
   }
 
+  const button = $("#loginForm button[type=submit]");
+  if (button?.disabled) return;
+  if (button) { button.disabled = true; button.textContent = "Entrando..."; }
   msg("Entrando...", true);
-
-  const { error } = await sb.auth.signInWithPassword({ email, password });
-
-  if (error) msg("Não foi possível entrar: " + error.message);
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) msg("Não foi possível entrar: " + error.message);
+  } catch (error) {
+    msg("Falha de conexão ao entrar: " + (error.message || "Tente novamente."));
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "↪ Entrar no Sistema"; }
+  }
 }
 
 async function forgotPassword() {
@@ -169,16 +176,16 @@ async function forgotPassword() {
 
   msg("Enviando link de recuperação...", true);
 
-  const { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: SITE_URL
-  });
-
-  if (error) {
-    msg("Erro ao solicitar recuperação: " + error.message);
-    return;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+    if (error) {
+      msg("Erro ao solicitar recuperação: " + error.message);
+      return;
+    }
+    msg("Solicitação enviada! Verifique seu e-mail e a caixa de spam.", true);
+  } catch (error) {
+    msg("Falha de conexão ao solicitar recuperação: " + (error.message || "Tente novamente."));
   }
-
-  msg("Solicitação enviada! Verifique seu e-mail e a caixa de spam.", true);
 }
 
 function showPasswordChange() {
@@ -242,21 +249,23 @@ async function updatePassword(event) {
   feedback.textContent = "Salvando nova senha...";
   feedback.className = "msg ok";
 
-  const { error } = await sb.auth.updateUser({ password });
-
-  if (error) {
-    feedback.textContent = "Erro ao atualizar senha: " + error.message;
+  try {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) {
+      feedback.textContent = "Erro ao atualizar senha: " + error.message;
+      feedback.className = "msg err";
+      return;
+    }
+    recoveryMode = false;
+    await sb.auth.signOut();
+    $("#passwordRecoveryForm").classList.add("hidden");
+    show("auth");
+    changeTab(true);
+    msg("Senha alterada! Entre com sua nova senha.", true);
+  } catch (error) {
+    feedback.textContent = "Falha de conexão ao atualizar senha: " + (error.message || "Tente novamente.");
     feedback.className = "msg err";
-    return;
   }
-
-  recoveryMode = false;
-  await sb.auth.signOut();
-
-  $("#passwordRecoveryForm").classList.add("hidden");
-  show("auth");
-  changeTab(true);
-  msg("Senha alterada! Entre com sua nova senha.", true);
 }
 
 async function signup(event) {
@@ -286,43 +295,43 @@ async function signup(event) {
 
   msg("Enviando solicitação...", true);
 
-  const { data, error } = await sb.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: SITE_URL,
-      data: {
-        full_name: fullName,
-        corp_id: corpId,
-        sector,
-        requested_role: requestedRole
-      }
+  const button = $("#signupForm button[type=submit]");
+  if (button?.disabled) return;
+  if (button) { button.disabled = true; button.textContent = "Enviando..."; }
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: { emailRedirectTo: SITE_URL, data: { full_name: fullName, corp_id: corpId, sector, requested_role: requestedRole } }
+    });
+    if (error) {
+      msg(/duplicate|unique|already registered/i.test(error.message)
+        ? "Este e-mail ou identificador já está cadastrado."
+        : "Erro no cadastro: " + error.message);
+      return;
     }
-  });
-
-  if (error) {
-    msg(/duplicate|unique|already registered/i.test(error.message)
-      ? "Este e-mail ou identificador já está cadastrado."
-      : "Erro no cadastro: " + error.message);
-    return;
+    if (data.session) {
+      msg("Cadastro recebido. Verificando seu acesso...", true);
+      await start(data.session);
+      return;
+    }
+    changeTab(true);
+    msg("Solicitação enviada! Confirme seu e-mail e aguarde a aprovação.", true);
+  } catch (error) {
+    msg("Falha de conexão ao enviar cadastro: " + (error.message || "Tente novamente."));
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Enviar solicitação"; }
   }
-
-  if (data.session) {
-    msg("Cadastro recebido. Verificando seu acesso...", true);
-    await start(data.session);
-    return;
-  }
-
-  changeTab(true);
-  msg("Solicitação enviada! Confirme seu e-mail e aguarde a aprovação.", true);
 }
 
 async function logout() {
   if (!sb) return;
 
-  const { error } = await sb.auth.signOut();
-
-  if (error) toast("Não foi possível sair da conta.");
+  try {
+    const { error } = await sb.auth.signOut();
+    if (error) toast("Não foi possível sair da conta: " + error.message);
+  } catch (error) {
+    toast("Falha de conexão ao sair: " + (error.message || "Tente novamente."));
+  }
 }
 
 async function findProfile(userId) {
