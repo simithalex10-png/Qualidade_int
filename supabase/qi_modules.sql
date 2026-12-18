@@ -1,4 +1,33 @@
 -- QI Quality Intelligence: tabelas complementares para Auditorias e Melhoria Contínua.
+-- Libera consulta e atualização de perfis somente para administradores ativos.
+-- A função SECURITY DEFINER evita recursão da política ao consultar profiles.
+create or replace function public.qi_is_active_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid()
+      and status = 'ativo'
+      and role = 'administrador'
+  );
+$;
+revoke all on function public.qi_is_active_admin() from public;
+grant execute on function public.qi_is_active_admin() to authenticated;
+
+drop policy if exists "qi_admin_read_profiles" on public.profiles;
+create policy "qi_admin_read_profiles" on public.profiles
+for select to authenticated
+using (public.qi_is_active_admin());
+
+drop policy if exists "qi_admin_update_profiles" on public.profiles;
+create policy "qi_admin_update_profiles" on public.profiles
+for update to authenticated
+using (public.qi_is_active_admin())
+with check (public.qi_is_active_admin());
+
 -- Completa apenas as colunas usadas pela interface nos módulos já existentes.
 -- ADD COLUMN IF NOT EXISTS preserva os registros e as colunas atuais.
 alter table public.occurrences
