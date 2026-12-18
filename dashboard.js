@@ -8,11 +8,11 @@ export async function render(view,ctx){
  const p=ctx.profile||{};
  const role=p.role||"";
  const quickLinks=[
-  {href:"#/ocorrencias",label:"＋ Registrar ocorrência",roles:null},
-  {href:"#/planos",label:"✓ Planos de ação",roles:["ps","gestor","qualidade","tl","rep","administrador"]},
-  {href:"#/auditorias",label:"☑ Auditorias",roles:["tl","rep","gestor","qualidade","administrador"]},
-  {href:"#/melhoria",label:"↻ Melhorias",roles:null},
-  {href:"#/relatorios",label:"▥ Relatórios",roles:["gestor","qualidade","administrador"]}
+  {href:"#/ocorrencias",label:"Registrar ocorrência",roles:null},
+  {href:"#/planos",label:"Planos de ação",roles:["ps","gestor","qualidade","tl","rep","administrador"]},
+  {href:"#/auditorias",label:"Auditorias",roles:["tl","rep","gestor","qualidade","administrador"]},
+  {href:"#/melhoria",label:"Melhorias",roles:null},
+  {href:"#/relatorios",label:"Relatórios",roles:["gestor","qualidade","administrador"]}
  ].filter(item=>!item.roles||item.roles.includes(role))
   .map(item=>`<a href="${item.href}">${item.label}</a>`).join("");
  view.innerHTML=`
