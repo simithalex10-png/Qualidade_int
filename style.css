@@ -110,3 +110,28 @@ input,select,textarea{border-radius:10px;padding:12px 13px}
 
 
 .quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.quick-links a{display:flex;align-items:center;gap:9px;padding:14px;border:1px solid var(--line);border-radius:11px;color:#454b57;text-decoration:none;font-size:13px;font-weight:800;transition:.2s}.quick-links a:hover{border-color:#ffc2b2;background:#fff7f4;color:var(--or);transform:translateY(-2px)}.dashboard-warning{margin:12px 0;padding:12px 15px;border-radius:10px;background:#fff5e9;color:#9b5b12;font-size:12px}.panel-toolbar h3{font:800 16px Manrope,sans-serif;margin:0}
+
+
+/* Identidade visual QI · Shopee */
+.brand{gap:12px}
+.brand-logo{display:block;width:52px;height:52px;flex:0 0 52px;object-fit:contain;filter:drop-shadow(0 7px 12px rgba(238,77,45,.2))}
+#side .brand-logo{width:48px;height:48px;flex-basis:48px}
+.auth-card .brand{margin-bottom:30px}
+.boot-logo{display:block;width:86px;height:86px;margin:0 auto 12px;filter:drop-shadow(0 12px 22px rgba(238,77,45,.22))}
+.loading-box p{font-weight:700;color:#626875}
+.topbar-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar-brand img{width:38px;height:38px;object-fit:contain}
+.topbar-status{display:flex;align-items:center;gap:7px}
+.topbar-status i{width:8px;height:8px;border-radius:50%;background:#20a45b;box-shadow:0 0 0 4px #20a45b1c}
+.site-footer{display:flex;align-items:center;gap:10px;margin:12px 34px 22px;padding:14px 17px;border:1px solid #eceef2;border-radius:14px;background:#fff;color:#8b909b}
+.site-footer img{width:31px;height:31px;object-fit:contain}
+.site-footer span{display:flex;flex-direction:column;line-height:1.35}
+.site-footer b{font-size:11px;color:#454955}
+.site-footer small{font-size:10px}
+.site-footer em{margin-left:auto;font-size:11px;font-style:normal;color:#a0a4ad}
+#auth .auth-card{border:1px solid rgba(238,77,45,.13)}
+#auth .brand b{font-size:18px;color:#252832}
+#auth .brand small{letter-spacing:.01em}
+#side .brand{padding-bottom:20px}
+@media(max-width:850px){.site-footer{margin:8px 20px 18px}}
+@media(max-width:560px){.site-footer{margin:8px 16px 16px}.site-footer em{display:none}.topbar-brand{gap:8px}.topbar-brand img{width:32px;height:32px}}
