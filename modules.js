@@ -110,13 +110,37 @@ export async function renderReports(view,ctx){
 }
 export async function renderUsers(view,ctx){
  view.innerHTML=shell("Gestão de usuários","Aprove solicitações e gerencie funções e setores.")+'<section class="panel"><div class="panel-toolbar"><b>Usuários cadastrados</b><input id="userSearch" class="search-input" placeholder="Buscar por nome ou e-mail"></div><div id="usersList">Carregando...</div></section>';
- let profileResult;try{profileResult=await ctx.sb.from("profiles").select("*").order("created_at",{ascending:false}).limit(300)}catch(error){$("#usersList",view).textContent="Falha de conexão ao consultar usuários: "+(error.message||"Erro inesperado");return}
- const {data,error}=profileResult;
- if(error){$("#usersList",view).textContent="Erro ao consultar profiles: "+error.message;return}
- let users=data||[];
- const render=()=>{$("#usersList",view).innerHTML=users.filter(u=>[u.full_name,u.email,u.corp_id,u.sector,u.role,u.requested_role,u.status].join(" ").toLowerCase().includes($("#userSearch",view).value.toLowerCase())).map(u=>`<div class="user-row"><div class="user-avatar">${esc((u.full_name||"U").slice(0,1).toUpperCase())}</div><div class="user-main"><b>${esc(u.full_name||"Sem nome")}</b><small>${esc(u.email||"Sem e-mail")} · ${esc(u.corp_id||"Sem ID")} · ${esc(u.sector||"Sem setor")} · Solicitou: ${esc(u.requested_role||"—")} · ${esc(u.status||"Sem status")}</small></div><select data-role="${esc(u.id)}"><option value="" ${!u.role?"selected":""}>Não definido</option>${["ps","tl","rep","gestor","qualidade","administrador"].map(x=>`<option value="${x}" ${u.role===x?"selected":""}>${x.toUpperCase()}</option>`).join("")}</select><select data-sector="${esc(u.id)}">${sectors.map(x=>`<option value="${esc(x)}" ${u.sector===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select data-status="${esc(u.id)}">${["pendente","ativo","recusado","suspenso"].map(x=>`<option value="${x}" ${u.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="btn primary-btn save-user" data-id="${esc(u.id)}">Salvar</button></div>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
- view.querySelectorAll(".save-user").forEach(b=>b.addEventListener("click",async()=>{try{const id=b.dataset.id,role=view.querySelector(`[data-role="${CSS.escape(id)}"]`).value,sector=view.querySelector(`[data-sector="${CSS.escape(id)}"]`).value,status=view.querySelector(`[data-status="${CSS.escape(id)}"]`).value;const patch={role:role||null,sector,status,approved_at:status==="ativo"?new Date().toISOString():null,approved_by:status==="ativo"?(ctx.profile.id||null):null};const {error}=await ctx.sb.from("profiles").update(patch).eq("id",id);if(error)throw error;notify(ctx,"Usuário atualizado.");users=users.map(u=>u.id===id?{...u,...patch}:u);render()}catch(error){notify(ctx,"Falha ao atualizar: "+(error.message||"falha de conexão."))}}))}
- $("#userSearch",view).addEventListener("input",render);render();
+ const search=$("#userSearch",view),list=$("#usersList",view);
+ if(!search||!list){console.error("QI: elementos da Gestão de usuários não encontrados.");return}
+ let profileResult;
+ try{profileResult=await ctx.sb.from("profiles").select("*").order("created_at",{ascending:false}).limit(300)}
+ catch(error){list.textContent="Falha de conexão ao consultar usuários: "+(error?.message||"Erro inesperado");return}
+ const {data,error}=profileResult||{};
+ if(error){list.textContent="Erro ao consultar profiles: "+error.message;return}
+ let users=Array.isArray(data)?data:[];
+ const render=()=>{
+  const term=String(search.value||"").trim().toLowerCase();
+  list.innerHTML=users.filter(u=>[u.full_name,u.email,u.corp_id,u.sector,u.role,u.requested_role,u.status].join(" ").toLowerCase().includes(term)).map(u=>`<div class="user-row"><div class="user-avatar">${esc((u.full_name||"U").slice(0,1).toUpperCase())}</div><div class="user-main"><b>${esc(u.full_name||"Sem nome")}</b><small>${esc(u.email||"Sem e-mail")} · ${esc(u.corp_id||"Sem ID")} · ${esc(u.sector||"Sem setor")} · Solicitou: ${esc(u.requested_role||"—")} · ${esc(u.status||"Sem status")}</small></div><select data-field="role" aria-label="Função de ${esc(u.full_name||"usuário")}"><option value="" ${!u.role?"selected":""}>Não definido</option>${["ps","tl","rep","gestor","qualidade","administrador"].map(x=>`<option value="${x}" ${u.role===x?"selected":""}>${x.toUpperCase()}</option>`).join("")}</select><select data-field="sector" aria-label="Setor de ${esc(u.full_name||"usuário")}">${sectors.map(x=>`<option value="${esc(x)}" ${u.sector===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select data-field="status" aria-label="Status de ${esc(u.full_name||"usuário")}">${["pendente","ativo","recusado","suspenso"].map(x=>`<option value="${x}" ${u.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="btn primary-btn save-user" type="button" data-id="${esc(u.id)}">Salvar</button></div>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
+  list.querySelectorAll(".save-user").forEach(button=>button.addEventListener("click",async()=>{
+   const row=button.closest(".user-row"),id=button.dataset.id;
+   const roleField=row?.querySelector('[data-field="role"]'),sectorField=row?.querySelector('[data-field="sector"]'),statusField=row?.querySelector('[data-field="status"]');
+   if(!row||!id||!roleField||!sectorField||!statusField){notify(ctx,"Não foi possível localizar todos os campos deste usuário. Atualize a página.");return}
+   const patch={role:roleField.value||null,sector:sectorField.value,status:statusField.value,approved_at:statusField.value==="ativo"?new Date().toISOString():null,approved_by:statusField.value==="ativo"?(ctx.profile?.id||null):null};
+   button.disabled=true;button.textContent="Salvando...";
+   try{
+    const result=await ctx.sb.from("profiles").update(patch).eq("id",id);
+    if(result.error)throw result.error;
+    users=users.map(u=>String(u.id)===String(id)?{...u,...patch}:u);
+    notify(ctx,"Usuário atualizado.");render();
+   }catch(saveError){
+    console.error("QI: falha ao atualizar usuário:",saveError);
+    notify(ctx,"Falha ao atualizar: "+(saveError?.message||"falha de conexão."));
+   }finally{
+    if(button.isConnected){button.disabled=false;button.textContent="Salvar"}
+   }
+  }));
+ };
+ search.addEventListener("input",render);render();
 }
 export async function renderAdmin(view,ctx){
  view.innerHTML=shell("Administração","Configurações e integridade do ambiente QI.")+`<div class="grid"><div class="panel"><div class="eyebrow">SESSÃO</div><h3>Conta conectada</h3><p>${esc(ctx.profile.full_name||"Usuário")}</p><small>${esc(ctx.profile.role||"")}</small></div><div class="panel"><div class="eyebrow">ACESSO</div><h3>Permissões</h3><p>As permissões de dados são aplicadas pelo Supabase RLS. O menu não substitui as políticas do banco.</p></div><div class="panel"><div class="eyebrow">SISTEMA</div><h3>Quality Intelligence</h3><p>Ambiente de gestão da qualidade operacional.</p></div></div>`;
