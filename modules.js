@@ -67,7 +67,7 @@ async function crudModule(view,ctx,table,subtitle) {
  view.innerHTML=shell(title,subtitle,`<button class="btn primary-btn" id="newRecord">＋ Novo registro</button>`)+
  `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f,"",table)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
  const modal=$("#recordModal",view), form=$("#recordForm",view), records=$("#records",view);
- function open(row=null){if(row&&!canEdit){notify(ctx,"Seu perfil pode consultar, mas não editar este módulo.");return}editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(input) input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"planejada":"pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
+ function open(row=null){if(row&&!canEdit){notify(ctx,"Seu perfil pode consultar, mas não editar este módulo.");return}editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(!input){console.error("QI: campo ausente no formulário",table,key);return}input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"planejada":"pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
  function close(){modal.classList.add("hidden")}
  async function refresh(){try{rows=await loadRows(ctx,table);$("#recordCount",view).textContent=rows.length+" registro(s)";$("#moduleStats",view).innerHTML=`<div class="mini-stat"><small>Total</small><b>${rows.length}</b></div><div class="mini-stat"><small>Pendentes / planejadas</small><b>${rows.filter(r=>["pendente","planejada"].includes(r.status)).length}</b></div><div class="mini-stat"><small>Concluídos</small><b>${rows.filter(r=>["concluído","concluida","concluída","concluido"].includes(r.status)).length}</b></div>`;render()}catch(error){$("#recordCount",view).textContent="Falha ao carregar";$("#moduleStats",view).innerHTML="";records.innerHTML=`<div class="empty-state"><b>Não foi possível carregar ${esc(title.toLowerCase())}.</b><p>${esc(error.message||"Erro inesperado na consulta.")}</p><button type="button" class="btn ghost" id="retryModule">Tentar novamente</button></div>`;$("#retryModule",view)?.addEventListener("click",refresh)}}
  function render(){records.innerHTML=tableHTML(table,rows,$("#searchRows",view).value,canEdit,canDelete);records.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>open(rows.find(r=>String(r.id)===b.dataset.edit))));records.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>remove(b.dataset.delete)))}
@@ -77,7 +77,7 @@ async function crudModule(view,ctx,table,subtitle) {
   e.preventDefault();
   const saveButton=form.querySelector("button[type=submit]");
   if(saveButton?.disabled) return;
-  const payload=Object.fromEntries(defs.map(([key])=>[key,form.elements[key].value.trim()]));
+  const missing=defs.find(([key])=>!form.elements[key]);if(missing){$("#formError",view).textContent="O campo "+missing[0]+" não foi encontrado. Atualize a página e tente novamente.";return}const payload=Object.fromEntries(defs.map(([key])=>[key,String(form.elements[key].value??"").trim()]));
   if(!ctx.user?.id){$("#formError",view).textContent="Sessão não identificada. Saia e entre novamente antes de salvar.";return;}
   if("score" in payload) payload.score=payload.score===""?null:Number(payload.score);
   const wasEditing=!!editing;
@@ -123,24 +123,36 @@ export async function renderReports(view,ctx){
   $("#exportCsv",view).addEventListener("click",()=>{const rows=data.occurrences, cols=["created_at","sector","type","description","impact","improvement_idea","responsible","status"];const safeCell=value=>{const raw=String(value??"");const protectedValue=/^[\s\u0000-\u001f]*[=+@-]/.test(raw)?String.fromCharCode(39)+raw:raw;return '"' + protectedValue.replace(/"/g,'""') + '"' };const csv=[cols.join(";"),...rows.map(r=>cols.map(k=>safeCell(r[k])).join(";"))].join("\n");const a=document.createElement("a");const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="QI-relatorio-ocorrencias.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 }
 export async function renderUsers(view,ctx){
- view.innerHTML=shell("Gestão de usuários","Aprove solicitações e gerencie funções e setores.")+'<section class="panel"><div class="panel-toolbar"><b>Usuários cadastrados</b><input id="userSearch" class="search-input" placeholder="Buscar por nome ou e-mail"></div><div id="usersList">Carregando...</div></section>';
+ view.innerHTML=shell("Gestão de usuários","Aprove solicitações e gerencie funções e setores.")+'<section class="panel"><div class="panel-toolbar"><b>Usuários cadastrados</b><input id="userSearch" class="search-input" placeholder="Buscar por nome, e-mail ou identificador"></div><div id="usersList">Carregando...</div></section>';
  const search=$("#userSearch",view),list=$("#usersList",view);
  if(!search||!list){console.error("QI: elementos da Gestão de usuários não encontrados.");return}
- let profileResult;
+ let users=[];
  try{
-  const all=[];for(let offset=0;;offset+=500){const page=await ctx.sb.from("profiles").select("*").order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);if(page.error)throw page.error;const rows=page.data||[];all.push(...rows);if(rows.length<500)break;}profileResult={data:all,error:null};
- }catch(error){list.textContent="Falha de conexão ao consultar usuários: "+(error?.message||"Erro inesperado");return}
- const {data,error}=profileResult||{};
- if(error){list.textContent="Erro ao consultar profiles: "+error.message;return}
- let users=Array.isArray(data)?data:[];
+  for(let offset=0;;offset+=500){
+   const page=await ctx.sb.from("profiles").select("*").order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
+   if(page.error)throw page.error;
+   const batch=page.data||[];users.push(...batch);if(batch.length<500)break;
+  }
+ }catch(error){list.innerHTML='<div class="empty-state"><b>Falha ao consultar usuários.</b><p>'+esc(error?.message||"Erro inesperado")+'</p><button type="button" class="btn ghost" id="retryUsers">Tentar novamente</button></div>';$("#retryUsers",view)?.addEventListener("click",()=>renderUsers(view,ctx));return}
+ const roles=["ps","tl","rep","gestor","qualidade","administrador"],statuses=["pendente","ativo","recusado","suspenso"];
+ const option=(value,label,selected)=>'<option value="'+esc(value)+'" '+(selected?"selected":"")+'>'+esc(label)+'</option>';
  const render=()=>{
-  const term=String(search.value||"").trim().toLowerCase();
-  list.innerHTML=users.filter(u=>[u.full_name,u.email,u.corp_id,u.sector,u.role,u.requested_role,u.status].join(" ").toLowerCase().includes(term)).map(u=>`<div class="user-row"><div class="user-avatar">${esc((u.full_name||"U").slice(0,1).toUpperCase())}</div><div class="user-main"><b>${esc(u.full_name||"Sem nome")}</b><small>${esc(u.email||"Sem e-mail")} · ${esc(u.corp_id||"Sem ID")} · ${esc(u.sector||"Sem setor")} · Solicitou: ${esc(u.requested_role||"—")} · ${esc(u.status||"Sem status")}</small></div><select data-field="role" aria-label="Função de ${esc(u.full_name||"usuário")}"><option value="" ${!u.role?"selected":""}>Não definido</option>${["ps","tl","rep","gestor","qualidade","administrador"].map(x=>`<option value="${x}" ${u.role===x?"selected":""}>${x.toUpperCase()}</option>`).join("")}</select><select data-field="sector" aria-label="Setor de ${esc(u.full_name||"usuário")}">${sectors.map(x=>`<option value="${esc(x)}" ${u.sector===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select data-field="status" aria-label="Status de ${esc(u.full_name||"usuário")}">${["pendente","ativo","recusado","suspenso"].map(x=>`<option value="${x}" ${u.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="btn primary-btn save-user" type="button" data-id="${esc(u.id)}">Salvar</button></div>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
+  const term=String(search.value||"").trim().toLocaleLowerCase("pt-BR");
+  const visible=users.filter(u=>[u.full_name,u.email,u.corp_id,u.sector,u.role,u.requested_role,u.status].join(" ").toLocaleLowerCase("pt-BR").includes(term));
+  list.innerHTML=visible.map(u=>{
+   const roleOptions=[...new Set([...roles,...(u.role&&!roles.includes(u.role)?[u.role]:[])])].map(x=>option(x,x.toUpperCase(),u.role===x)).join("");
+   const sectorOptions=[...new Set([...sectors,...(u.sector&&!sectors.includes(u.sector)?[u.sector]:[])])].map(x=>option(x,x,u.sector===x)).join("");
+   const statusOptionsForUser=[...new Set([...statuses,...(u.status&&!statuses.includes(u.status)?[u.status]:[])])].map(x=>option(x,x,u.status===x)).join("");
+   return '<div class="user-row"><div class="user-avatar">'+esc((u.full_name||"U").slice(0,1).toUpperCase())+'</div><div class="user-main"><b>'+esc(u.full_name||"Sem nome")+'</b><small>'+esc(u.email||"Sem e-mail")+' · '+esc(u.corp_id||"Sem ID")+' · '+esc(u.sector||"Sem setor")+' · Solicitou: '+esc(u.requested_role||"—")+' · '+esc(u.status||"Sem status")+'</small></div><select data-field="role" aria-label="Função de '+esc(u.full_name||"usuário")+'">'+option("","Não definido",!u.role)+roleOptions+'</select><select data-field="sector" aria-label="Setor de '+esc(u.full_name||"usuário")+'">'+sectorOptions+'</select><select data-field="status" aria-label="Status de '+esc(u.full_name||"usuário")+'">'+statusOptionsForUser+'</select><button class="btn primary-btn save-user" type="button" data-id="'+esc(u.id)+'">Salvar</button></div>';
+  }).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
   list.querySelectorAll(".save-user").forEach(button=>button.addEventListener("click",async()=>{
    const row=button.closest(".user-row"),id=button.dataset.id;
    const roleField=row?.querySelector('[data-field="role"]'),sectorField=row?.querySelector('[data-field="sector"]'),statusField=row?.querySelector('[data-field="status"]');
    if(!row||!id||!roleField||!sectorField||!statusField){notify(ctx,"Não foi possível localizar todos os campos deste usuário. Atualize a página.");return}
-   const patch={role:roleField.value||null,sector:sectorField.value,status:statusField.value,approved_at:statusField.value==="ativo"?new Date().toISOString():null,approved_by:statusField.value==="ativo"?(ctx.user?.id||ctx.profile?.id||null):null};
+   if(statusField.value==="ativo"&&!roleField.value){notify(ctx,"Escolha uma função antes de ativar este usuário.");roleField.focus();return}
+   const current=users.find(u=>String(u.id)===String(id));
+   const patch={role:roleField.value||null,sector:sectorField.value,status:statusField.value};
+   if(statusField.value==="ativo"&&current?.status!=="ativo"){patch.approved_at=new Date().toISOString();patch.approved_by=ctx.user?.id||ctx.profile?.id||null}
    button.disabled=true;button.textContent="Salvando...";
    try{
     const result=await ctx.sb.from("profiles").update(patch).eq("id",id).select("id").maybeSingle();
@@ -148,12 +160,8 @@ export async function renderUsers(view,ctx){
     if(!result.data)throw new Error("Nenhum usuário foi atualizado. Verifique se a conta ainda existe e se você tem permissão.");
     users=users.map(u=>String(u.id)===String(id)?{...u,...patch}:u);
     notify(ctx,"Usuário atualizado.");render();
-   }catch(saveError){
-    console.error("QI: falha ao atualizar usuário:",saveError);
-    notify(ctx,"Falha ao atualizar: "+(saveError?.message||"falha de conexão."));
-   }finally{
-    if(button.isConnected){button.disabled=false;button.textContent="Salvar"}
-   }
+   }catch(saveError){console.error("QI: falha ao atualizar usuário:",saveError);notify(ctx,"Falha ao atualizar: "+(saveError?.message||"falha de conexão."))}
+   finally{if(button.isConnected){button.disabled=false;button.textContent="Salvar"}}
   }));
  };
  search.addEventListener("input",render);render();
