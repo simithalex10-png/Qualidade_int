@@ -38,9 +38,17 @@ function shell(title, subtitle, actions="") {
 }
 function notify(ctx, text) { if(ctx.toast) ctx.toast(text); }
 async function loadRows(ctx, table, fieldsToSelect="*") {
- const {data,error}=await ctx.sb.from(table).select(fieldsToSelect).order("created_at",{ascending:false}).limit(250);
- if(error) throw error;
- return data||[];
+ const rows=[], pageSize=1000;
+ for(let offset=0;;offset+=pageSize){
+  const {data,error}=await ctx.sb.from(table).select(fieldsToSelect)
+   .order("created_at",{ascending:false}).order("id",{ascending:false})
+   .range(offset,offset+pageSize-1);
+  if(error) throw error;
+  const page=data||[];
+  rows.push(...page);
+  if(page.length<pageSize) break;
+ }
+ return rows;
 }
 function tableHTML(table, rows, filter="", canEdit=true, canDelete=true) {
  const defs=fields[table], q=filter.toLowerCase();
