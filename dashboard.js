@@ -8,17 +8,17 @@ export async function render(view,ctx){
  const p=ctx.profile||{};
  const role=p.role||"";
  const quickLinks=[
-  {href:"#/ocorrencias",label:"＋ Registrar ocorrência",roles:null},
-  {href:"#/planos",label:"✓ Planos de ação",roles:["ps","gestor","qualidade","tl","rep","administrador"]},
-  {href:"#/auditorias",label:"☑ Auditorias",roles:["tl","rep","gestor","qualidade","administrador"]},
-  {href:"#/melhoria",label:"↻ Melhorias",roles:null},
-  {href:"#/relatorios",label:"▥ Relatórios",roles:["gestor","qualidade","administrador"]}
+  {href:"#/ocorrencias",label:"Registrar ocorrência",roles:null},
+  {href:"#/planos",label:"Planos de ação",roles:["ps","gestor","qualidade","tl","rep","administrador"]},
+  {href:"#/auditorias",label:"Auditorias",roles:["tl","rep","gestor","qualidade","administrador"]},
+  {href:"#/melhoria",label:"Melhorias",roles:null},
+  {href:"#/relatorios",label:"Relatórios",roles:["gestor","qualidade","administrador"]}
  ].filter(item=>!item.roles||item.roles.includes(role))
   .map(item=>`<a href="${item.href}">${item.label}</a>`).join("");
  view.innerHTML=`
  <section class="dashboard-header">
-  <div><div class="eyebrow">QUALITY INTELLIGENCE · SHOPEE</div><h2>Olá, ${esc((p.full_name||"").split(" ")[0]||"bem-vindo")} 👋</h2><p>Seu centro de controle da qualidade e da operação.</p></div>
-  <div class="dashboard-mascot"><div><b>O Shopito está com você!</b><small>Qualidade em cada detalhe 🐾</small></div><img src="https://shopee.com.br/blog/wp-content/uploads/2022/04/SHOPITO-PELUCIA.jpg" alt="Shopito, mascote da Shopee"></div><span class="dashboard-badge">● Ambiente ativo</span>
+  <div><div class="eyebrow">QUALITY INTELLIGENCE · SHOPEE</div><h2>Olá, ${esc((p.full_name||"").split(" ")[0]||"bem-vindo")}</h2><p>Seu centro de controle da qualidade e da operação.</p></div>
+  <div class="dashboard-mascot"><div><b>O Shopito está com você!</b><small>Qualidade em cada detalhe</small></div><img src="https://shopee.com.br/blog/wp-content/uploads/2022/04/SHOPITO-PELUCIA.jpg" alt="Shopito, mascote da Shopee"></div><span class="dashboard-badge">● Ambiente ativo</span>
  </section>
  <section class="panel" style="margin-bottom:16px">
   <div class="panel-toolbar"><div><b>Visão operacional</b><small>Filtre os dados carregados sem alterar os registros.</small></div>
