@@ -1,4 +1,24 @@
 -- QI Quality Intelligence: tabelas complementares para Auditorias e Melhoria Contínua.
+-- Completa apenas as colunas usadas pela interface nos módulos já existentes.
+-- ADD COLUMN IF NOT EXISTS preserva os registros e as colunas atuais.
+alter table public.occurrences
+  add column if not exists sector text,
+  add column if not exists type text,
+  add column if not exists description text,
+  add column if not exists impact text,
+  add column if not exists improvement_idea text,
+  add column if not exists responsible text,
+  add column if not exists status text not null default 'pendente',
+  add column if not exists created_at timestamptz not null default now();
+
+alter table public.action_plans
+  add column if not exists title text,
+  add column if not exists description text,
+  add column if not exists responsible text,
+  add column if not exists due_date date,
+  add column if not exists status text not null default 'pendente',
+  add column if not exists created_at timestamptz not null default now();
+
 -- Execute no SQL Editor do Supabase. Não altera profiles, occurrences ou action_plans existentes.
 create table if not exists public.quality_audits (
   id uuid primary key default gen_random_uuid(),
