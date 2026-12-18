@@ -100,7 +100,6 @@ function setup() {
 
     $("#tabLogin").addEventListener("click", () => changeTab(true));
     $("#tabSignup").addEventListener("click", () => changeTab(false));
-
     $("#loginForm").addEventListener("submit", login);
     $("#signupForm").addEventListener("submit", signup);
 
@@ -237,7 +236,7 @@ function showPasswordChange() {
 
     const button = document.createElement("button");
     button.type = "submit";
-    button.className = "btn";
+    button.className = "primary-btn";
     button.textContent = "Salvar nova senha";
 
     const feedback = document.createElement("p");
@@ -281,7 +280,6 @@ async function updatePassword(event) {
   }
 
   recoveryMode = false;
-
   feedback.textContent = "Senha atualizada com sucesso!";
   feedback.className = "msg ok";
 
@@ -538,7 +536,6 @@ function allowedModules() {
 
 function buildMenu() {
   const nav = $("#nav");
-
   if (!nav) return;
 
   nav.innerHTML = "";
