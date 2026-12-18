@@ -11,7 +11,7 @@ const read = (path) => readFileSync(resolve(path), "utf8");
 const html = read("index.html");
 const registry = read("registry.js");
 const modules = read("modules.js");
-const cssFiles = ["style.css", "experience.css", "redesign.css", "auth-scene.css"];
+const cssFiles = ["style.css", "experience.css", "redesign.css", "auth-scene.css", "loader.css"];
 
 const localRefs = [...html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g)].map((match) => match[1]);
 for (const path of localRefs) {
@@ -42,6 +42,7 @@ if (!html.includes('id="auth"') || !html.includes('id="app"')) fail("Telas essen
 if (!html.includes('id="loginForm"') || !html.includes('id="signupForm"')) fail("Formulários de login ou cadastro ausentes.");
 if ((html.match(/class="qi-feature-card"/g) || []).length !== 4) fail("A tela de login deve exibir quatro cards de funcionalidades.");
 if (!html.includes('auth-scene.css?v=1') || !html.includes('auth-scene.js?v=1')) fail("Arquivos da nova experiência de login não foram vinculados.");
+if (!html.includes('qi-loader-book') || !html.includes('qi-loader-dog') || !html.includes('loader.css?v=1')) fail("Tela animada de carregamento do Shopito incompleta.");
 if (!process.exitCode) pass("Módulos essenciais, mascote do login e favicon presentes.");
 
 if (process.exitCode) process.exit(1);
