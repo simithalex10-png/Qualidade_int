@@ -235,3 +235,29 @@ label{color:#454955;font-size:12px;font-weight:750}
 .boot-logo{
   object-fit:contain;
 }
+
+
+/* QI Dashboard Insights · filtros, gráficos e prazos */
+.qi-chart{display:grid;gap:13px;padding:16px 2px 4px}
+.qi-bar-row{display:grid;grid-template-columns:minmax(92px,1fr) minmax(80px,2fr) 34px;align-items:center;gap:10px;font-size:11px;color:#666d79}
+.qi-bar-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qi-bar-track{height:9px;overflow:hidden;border-radius:99px;background:#f2f2f5}
+.qi-bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ee4d2d,#ff9a70);transition:width .35s ease}
+.qi-bar-row>b{text-align:right;color:#30333d;font-size:11px;font-variant-numeric:tabular-nums}
+.qi-due-list{display:grid;gap:0}
+.qi-due-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f3}
+.qi-due-item:last-child{border-bottom:0}
+.qi-due-dot{width:8px;height:8px;border-radius:50%;background:#24a36a;box-shadow:0 0 0 4px #24a36a18}
+.qi-due-dot.late{background:#e34d3d;box-shadow:0 0 0 4px #e34d3d18}
+.qi-due-item div{display:grid;gap:3px;min-width:0}
+.qi-due-item b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#30333d;font-size:11px}
+.qi-due-item small{color:#858b98;font-size:9px}
+.qi-due-item time{color:#777e8a;font-size:10px;white-space:nowrap}
+#qiPeriod,#qiSector{min-height:38px;border:1px solid #e8e8ed;border-radius:10px;background:#fff;padding:8px 11px;color:#4e5360;font-size:11px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){
+ .qi-bar-row{grid-template-columns:minmax(82px,1fr) minmax(55px,1.5fr) 28px;gap:7px}
+ .qi-due-item{grid-template-columns:8px minmax(0,1fr);gap:8px}
+ .qi-due-item time{grid-column:2}
+ #qiPeriod,#qiSector{max-width:100%;flex:1}
+}
