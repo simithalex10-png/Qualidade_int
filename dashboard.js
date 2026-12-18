@@ -1,7 +1,7 @@
 const fmt = n => new Intl.NumberFormat("pt-BR").format(n || 0);
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date = v => v ? new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}) : "—";
-const day = v => { if(!v)return null; const raw=String(v); const dateOnly=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw); const d=dateOnly?new Date(Number(raw.slice(0,4)),Number(raw.slice(5,7))-1,Number(raw.slice(8,10))):new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+const day = v => { if(!v)return null; const raw=String(v); const dateOnly=/^\d{4}-\d{2}-\d{2}$/.test(raw); const d=dateOnly?new Date(Number(raw.slice(0,4)),Number(raw.slice(5,7))-1,Number(raw.slice(8,10))):new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
 const statusKey = v => String(v || "sem status").trim().toLocaleLowerCase("pt-BR");
 
 export async function render(view,ctx){
