@@ -88,13 +88,14 @@ function setup() {
     const sectors = $("#sectors");
 
     if (sectors) {
-      sectors.innerHTML = (C.SECTORS || [])
-        .map((sector) => {
-          const option = document.createElement("option");
-          option.value = sector;
-          return option.outerHTML;
-        })
-        .join("");
+      sectors.innerHTML = "";
+
+      (C.SECTORS || []).forEach((sector) => {
+        const option = document.createElement("option");
+        option.value = sector;
+        option.textContent = sector;
+        sectors.appendChild(option);
+      });
     }
 
     $("#tabLogin").addEventListener("click", () => changeTab(true));
@@ -270,9 +271,7 @@ async function updatePassword(event) {
   feedback.textContent = "Salvando nova senha...";
   feedback.className = "msg ok";
 
-  const { error } = await sb.auth.updateUser({
-    password
-  });
+  const { error } = await sb.auth.updateUser({ password });
 
   if (error) {
     feedback.textContent =
@@ -376,11 +375,27 @@ async function logout() {
 }
 
 async function findProfile(userId) {
-  return await sb
+  const { data, error } = await sb
     .from("profiles")
     .select("*")
     .eq("id", userId)
     .maybeSingle();
+
+  if (error) {
+    console.error("Erro na consulta de profiles:", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+      userId
+    });
+
+    throw new Error(
+      `Falha ao consultar o perfil (${error.code || "sem código"}): ${error.message}`
+    );
+  }
+
+  return data;
 }
 
 async function start(session) {
@@ -405,15 +420,30 @@ async function start(session) {
   show("boot");
 
   try {
-    const { data: profile, error } = await findProfile(userId);
+    const { data: userData, error: userError } =
+      await sb.auth.getUser();
 
-    if (error || !profile) {
+    if (userError || !userData?.user) {
+      throw new Error(
+        userError?.message || "Não foi possível confirmar o usuário autenticado."
+      );
+    }
+
+    if (userData.user.id !== userId) {
+      throw new Error(
+        "O identificador da sessão não corresponde ao usuário autenticado."
+      );
+    }
+
+    const profile = await findProfile(userId);
+
+    if (!profile) {
       ctx = null;
       currentUserId = null;
 
       showGate(
-        "Perfil não encontrado",
-        "Sua conta existe, mas não encontramos um perfil vinculado. Procure um administrador."
+        "Perfil não localizado",
+        `A conta está autenticada, mas a consulta não retornou o perfil ${userId}. Verifique as permissões de leitura da tabela profiles (RLS).`
       );
       return;
     }
@@ -472,7 +502,7 @@ async function start(session) {
     };
 
     $("#meName").textContent =
-      profile.full_name || session.user.email || "Usuário";
+      profile.full_name || userData.user.email || "Usuário";
 
     $("#meRole").textContent =
       `${ROLE[profile.role] || profile.role} · ${profile.sector || "Setor não informado"}`;
@@ -485,9 +515,10 @@ async function start(session) {
     console.error("Erro ao carregar perfil:", error);
 
     ctx = null;
+    currentUserId = null;
 
     showGate(
-      "Erro ao carregar perfil",
+      "Erro ao consultar perfil",
       error.message || "Não foi possível consultar seu perfil."
     );
 
@@ -507,6 +538,9 @@ function allowedModules() {
 
 function buildMenu() {
   const nav = $("#nav");
+
+  if (!nav) return;
+
   nav.innerHTML = "";
 
   allowedModules().forEach((module) => {
