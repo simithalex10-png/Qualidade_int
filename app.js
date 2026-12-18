@@ -1,5 +1,5 @@
 
-import { MODULES } from "./registry.js";
+import { MODULES } from "./registry.js?v=3";
 
 const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
@@ -21,6 +21,7 @@ let currentUserId = null;
 let recoveryMode = false;
 let starting = false;
 let startRequest = 0;
+let routeRequest = 0;
 
 function show(id) {
   ["boot", "auth", "gate", "app"].forEach((screen) => {
@@ -476,6 +477,7 @@ function buildMenu() {
 
 async function route() {
   if (!ctx) return;
+  const request = ++routeRequest;
 
   const modules = allowedModules();
 
@@ -502,11 +504,13 @@ async function route() {
   view.classList.remove("in");
   view.innerHTML = '<div class="spinner"></div>';
 
+  const staging = document.createElement("div");
   try {
     let renderFunction = module.render;
 
     if (module.load) {
       const loaded = await module.load();
+      if (request !== routeRequest) return;
       renderFunction = loaded.render;
     }
 
@@ -514,16 +518,20 @@ async function route() {
       throw new Error("Este módulo ainda não possui uma tela configurada.");
     }
 
-    view.innerHTML = "";
-    await renderFunction(view, ctx);
+    await renderFunction(staging, ctx);
+    if (request !== routeRequest) return;
+    view.replaceChildren(...staging.childNodes);
 
   } catch (error) {
+    if (request !== routeRequest) return;
     console.error("Erro no módulo:", error);
     view.innerHTML = "<div class='empty'><h3>Erro ao carregar</h3><p></p></div>";
     view.querySelector("p").textContent = error.message || "Erro inesperado.";
   }
 
-  requestAnimationFrame(() => view.classList.add("in"));
+  requestAnimationFrame(() => {
+    if (request === routeRequest) view.classList.add("in");
+  });
 }
 
 setup();
