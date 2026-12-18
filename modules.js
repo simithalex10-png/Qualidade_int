@@ -10,7 +10,7 @@ const fields = {
     ["responsible","Responsável","text"],["status","Status","select",statusOptions]
   ],
   action_plans: [
-    ["title","Título do plano","text"],["description","Descrição / ação","textarea"],
+    ["title","Título do plano","text"],["sector","Setor","select",sectors],["description","Descrição / ação","textarea"],
     ["responsible","Responsável","text"],["due_date","Prazo","date"],["status","Status","select",statusOptions]
   ],
   quality_audits: [
