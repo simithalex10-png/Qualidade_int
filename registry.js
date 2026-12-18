@@ -9,6 +9,6 @@ export const MODULES = [
  {id:"melhoria",title:"Melhoria contínua",icon:"↻",roles:ALL,render:renderImprovements},
  {id:"dados",title:"Central de dados",icon:"▤",roles:["administrador"],render:renderData},
  {id:"relatorios",title:"Relatórios",icon:"▥",roles:["gestor","qualidade","administrador"],render:renderReports},
- {id:"usuarios",title:"Gestão de usuários",icon:"▣",roles:["administrador"],render:renderUsers},
+ {id:"usuarios",title:"Gestão de usuários",icon:"ID",roles:["administrador"],render:renderUsers},
  {id:"admin",title:"Administração",icon:"⚙",roles:["administrador"],render:renderAdmin}
 ];
