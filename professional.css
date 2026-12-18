@@ -203,3 +203,33 @@ label small{font-size:10px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Final polish: compact navigation symbols and operational readability */
+#nav a{display:flex;align-items:center;gap:11px}
+#nav a i{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid rgba(255,255,255,.13);border-radius:7px;font-size:10px;font-style:normal;font-weight:800;letter-spacing:-.04em;color:#cbd1da}
+#nav a.on i{border-color:rgba(255,138,98,.3);background:rgba(244,81,30,.18);color:#ff9a78}
+#nav a span{min-width:0}
+#view{min-width:0}
+#view .panel{overflow:hidden}
+#view .table-wrap{max-width:100%;overflow:auto}
+#view .data-table{width:100%}
+#view .panel-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#view .panel-toolbar>div:first-child{display:grid;gap:4px}
+#view .empty-icon{display:none}
+.dashboard-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.dashboard-header>.dashboard-badge{grid-column:2;grid-row:1}
+.dashboard-header>.dashboard-mascot{grid-column:2;grid-row:1;align-self:end;margin-top:52px}
+.dashboard-header>div:first-child{grid-column:1;grid-row:1}
+@media(max-width:800px){
+ .dashboard-header{display:flex;flex-wrap:wrap;align-items:flex-start}
+ .dashboard-header>.dashboard-badge{order:2}
+ .dashboard-header>.dashboard-mascot{order:3;margin:0;width:100%}
+ .dashboard-header>div:first-child{order:1}
+ #side.sidebar{box-shadow:18px 0 50px rgba(10,15,25,.2)}
+}
+@media(max-width:600px){
+ #view .panel-toolbar{align-items:stretch}
+ #view .data-table{min-width:680px}
+ .topbar h1{font-size:16px}
+ .dashboard-info{padding:16px}
+}
