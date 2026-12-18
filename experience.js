@@ -50,6 +50,21 @@
     }, { passive: true });
   }
 
+  const authStory = document.querySelector(".auth-story");
+  if (authStory && finePointer && !reduceMotion) {
+    authStory.addEventListener("pointermove", (event) => {
+      const rect = authStory.getBoundingClientRect();
+      const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
+      const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+      authStory.style.setProperty("--qi-parallax-x", dx.toFixed(1) + "px");
+      authStory.style.setProperty("--qi-parallax-y", dy.toFixed(1) + "px");
+    }, { passive: true });
+    authStory.addEventListener("pointerleave", () => {
+      authStory.style.setProperty("--qi-parallax-x", "0px");
+      authStory.style.setProperty("--qi-parallax-y", "0px");
+    }, { passive: true });
+  }
+
   // Real press feedback for mouse, keyboard and touch.
   document.addEventListener("pointerdown", (event) => {
     if (!(event.target instanceof Element)) return;
