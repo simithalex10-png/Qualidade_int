@@ -50,7 +50,9 @@ function tableHTML(table, rows, filter="", canEdit=true, canDelete=true) {
  }).join("")}</tbody></table></div>`;
 }
 async function crudModule(view,ctx,table,subtitle) {
- const title=tableTitles[table], defs=fields[table]; let rows=[], editing=null;\n const role=ctx.profile?.role||"";\n const canEdit=["quality_audits","continuous_improvements"].includes(table)?["qualidade","gestor","administrador"].includes(role):true;\n const canDelete=["gestor","administrador"].includes(role);
+ const title=tableTitles[table], defs=fields[table]; let rows=[], editing=null;
+ const role=ctx.profile?.role||"";\n const canEdit=["quality_audits","continuous_improvements"].includes(table)?["qualidade","gestor","administrador"].includes(role):true;
+ const canDelete=["gestor","administrador"].includes(role);
  view.innerHTML=shell(title,subtitle,`<button class="btn primary-btn" id="newRecord">＋ Novo registro</button>`)+
  `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
  const modal=$("#recordModal",view), form=$("#recordForm",view), records=$("#records",view);
