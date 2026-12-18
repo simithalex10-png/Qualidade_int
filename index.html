@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+
   <div id="boot" class="screen">
     <div class="loading-box">
       <div class="spinner"></div>
@@ -18,99 +19,98 @@
   </div>
 
   <section id="auth" class="screen hidden">
-    <div class="auth-layout">
-      <div class="auth-brand">
+    <div class="card auth-card">
+
+      <div class="brand">
         <div class="brand-symbol">QI</div>
-        <h1>Quality Intelligence</h1>
-        <p>Gestão da qualidade operacional</p>
-        <div class="auth-heading">
-          QUALIDADE · OPERAÇÃO · MELHORIA CONTÍNUA
+        <div>
+          <b>Quality Intelligence</b>
+          <small>Gestão da qualidade operacional</small>
         </div>
       </div>
 
-      <div class="auth-panel">
-        <h2>Acesse sua conta</h2>
-        <p>Entre para acompanhar a qualidade operacional.</p>
-        <div class="auth-tabs">
-          <button id="tabLogin" class="on" type="button">Entrar</button>
-          <button id="tabSignup" type="button">Solicitar cadastro</button>
-        </div>
+      <h2>Acesse sua conta</h2>
+      <p>Entre para acompanhar a qualidade operacional.</p>
 
-        <form id="loginForm">
-          <label>
-            E-mail
-            <input type="email" id="lEmail" required autocomplete="username">
-          </label>
-
-          <label>
-            Senha
-            <input type="password" id="lPass" required autocomplete="current-password">
-          </label>
-
-          <button class="primary-btn" type="submit">Entrar</button>
-
-          <button id="forgotPassword" class="text-button" type="button">
-            Esqueci minha senha
-          </button>
-        </form>
-
-        <form id="signupForm" class="hidden">
-          <label>
-            Nome completo
-            <input id="sName" required minlength="3">
-          </label>
-
-          <label>
-            Identificador (S ou WM)
-            <input id="sCorp" required placeholder="Ex.: S123456">
-            <small>Identifica você no sistema. Não é sua senha.</small>
-          </label>
-
-          <label>
-            E-mail
-            <input type="email" id="sEmail" required autocomplete="email">
-          </label>
-
-          <label>
-            Senha (mínimo 8 caracteres)
-            <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
-          </label>
-
-          <label>
-            Setor
-            <select id="sSector" required>
-              <option value="">Selecione seu setor</option>
-              <option value="Recebimento">Recebimento</option>
-              <option value="Armazenagem">Armazenagem</option>
-              <option value="Picking">Picking</option>
-              <option value="Packing">Packing</option>
-              <option value="Expedição">Expedição</option>
-              <option value="Qualidade">Qualidade</option>
-              <option value="Inventário">Inventário</option>
-            </select>
-          </label>
-
-          <label>
-            Função solicitada
-            <select id="sRole" required>
-              <option value="">Selecione sua função</option>
-              <option value="ps">PS (Problem Solver)</option>
-              <option value="tl">TL (Team Leader)</option>
-              <option value="rep">REP</option>
-              <option value="gestor">Gestor</option>
-              <option value="qualidade">Qualidade</option>
-              <option value="administrador">Administrador</option>
-            </select>
-            <small>A função será liberada após aprovação.</small>
-          </label>
-
-          <button class="primary-btn" type="submit">
-            Enviar solicitação
-          </button>
-        </form>
-
-        <p id="authMsg" class="msg" role="alert"></p>
+      <div class="tabs auth-tabs">
+        <button id="tabLogin" class="on" type="button">Entrar</button>
+        <button id="tabSignup" type="button">Solicitar cadastro</button>
       </div>
+
+      <form id="loginForm">
+        <label>
+          E-mail
+          <input type="email" id="lEmail" required autocomplete="username">
+        </label>
+
+        <label>
+          Senha
+          <input type="password" id="lPass" required autocomplete="current-password">
+        </label>
+
+        <button class="btn primary-btn" type="submit">Entrar</button>
+
+        <button id="forgotPassword" class="text-button" type="button">
+          Esqueci minha senha
+        </button>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <label>
+          Nome completo
+          <input id="sName" required minlength="3" placeholder="Seu nome completo">
+        </label>
+
+        <label>
+          Identificador (S ou WM)
+          <input id="sCorp" required placeholder="Ex.: S123456">
+          <small>Identifica você no sistema. Não é sua senha.</small>
+        </label>
+
+        <label>
+          E-mail
+          <input type="email" id="sEmail" required autocomplete="email">
+        </label>
+
+        <label>
+          Senha (mínimo 8 caracteres)
+          <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
+        </label>
+
+        <label>
+          Setor
+          <select id="sSector" required>
+            <option value="">Selecione seu setor</option>
+            <option value="Recebimento">Recebimento</option>
+            <option value="Armazenagem">Armazenagem</option>
+            <option value="Picking">Picking</option>
+            <option value="Packing">Packing</option>
+            <option value="Expedição">Expedição</option>
+            <option value="Qualidade">Qualidade</option>
+            <option value="Inventário">Inventário</option>
+          </select>
+        </label>
+
+        <label>
+          Função solicitada
+          <select id="sRole" required>
+            <option value="">Selecione sua função</option>
+            <option value="ps">PS (Problem Solver)</option>
+            <option value="tl">TL (Team Leader)</option>
+            <option value="rep">REP</option>
+            <option value="gestor">Gestor</option>
+            <option value="qualidade">Qualidade</option>
+            <option value="administrador">Administrador</option>
+          </select>
+          <small>A função será liberada após aprovação.</small>
+        </label>
+
+        <button class="btn primary-btn" type="submit">
+          Enviar solicitação
+        </button>
+      </form>
+
+      <p id="authMsg" class="msg" role="alert"></p>
     </div>
   </section>
 
@@ -118,29 +118,30 @@
     <div class="card gate-card">
       <h2 id="gateTitle"></h2>
       <p id="gateText"></p>
-      <button class="secondary-btn" id="gateOut" type="button">Sair</button>
+      <button class="btn ghost secondary-btn" id="gateOut" type="button">
+        Sair
+      </button>
     </div>
   </section>
 
   <div id="app" class="app-layout hidden">
+
     <aside id="side" class="sidebar">
-      <div class="sidebar-brand">
+      <div class="brand">
         <div class="brand-symbol">QI</div>
-        <b>Quality Intelligence</b>
+        <div>
+          <b>Quality Intelligence</b>
+          <small>Gestão operacional</small>
+        </div>
       </div>
 
       <nav id="nav"></nav>
 
       <div class="sidebar-bottom">
-        <div class="user-info">
-          <div class="user-avatar">QI</div>
-          <div class="user-details">
-            <div id="meName"></div>
-            <small id="meRole"></small>
-          </div>
-        </div>
+        <div id="meName"></div>
+        <small id="meRole"></small>
 
-        <button class="logout-btn" id="logout" type="button">
+        <button class="btn ghost" id="logout" type="button">
           Sair da conta
         </button>
       </div>
@@ -166,5 +167,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="./config.js"></script>
   <script type="module" src="./app.js"></script>
+
 </body>
 </html>
