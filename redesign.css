@@ -213,3 +213,25 @@ label{color:#454955;font-size:12px;font-weight:750}
 @media(prefers-reduced-motion:reduce){
  .shopito-image,.shopito-orbit.orbit-two{animation:none!important}
 }
+
+
+/* QI BRAND MARK: sacolinha consistente em todos os pontos da interface */
+.story-brand-mark{
+  display:block;
+  flex:0 0 46px;
+  width:46px;
+  height:46px;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  object-fit:contain;
+  background:transparent;
+  box-shadow:0 10px 26px rgba(110,30,20,.22);
+}
+.auth-card .brand-logo,
+#side .brand-logo,
+.topbar-brand img,
+.site-footer>img:first-child,
+.boot-logo{
+  object-fit:contain;
+}
