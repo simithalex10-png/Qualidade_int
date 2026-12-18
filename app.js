@@ -1,5 +1,5 @@
 
-import { MODULES } from "./registry.js?v=3";
+import { MODULES } from "./registry.js?v=4";
 
 const C = window.QI_CONFIG;
 const $ = (selector) => document.querySelector(selector);
