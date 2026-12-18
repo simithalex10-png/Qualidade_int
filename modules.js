@@ -70,6 +70,10 @@ async function crudModule(view,ctx,table,subtitle) {
   const saveButton=form.querySelector("button[type=submit]");
   if(saveButton?.disabled) return;
   const payload=Object.fromEntries(defs.map(([key])=>[key,form.elements[key].value.trim()]));
+  if(table==="occurrences"){
+   if(!ctx.user?.id){$("#formError",view).textContent="Sessão não identificada. Saia e entre novamente antes de salvar.";return;}
+   payload.created_by=ctx.user.id;
+  }
   if("score" in payload) payload.score=Number(payload.score);
   const wasEditing=!!editing;
   if(saveButton){saveButton.disabled=true;saveButton.textContent="Salvando..."}
@@ -80,7 +84,7 @@ async function crudModule(view,ctx,table,subtitle) {
    if(error) throw error;
    close();notify(ctx,wasEditing?"Registro atualizado.":"Registro criado.");await refresh();
   }catch(error){
-   const detail=[error?.code?"Código "+error.code:"",error?.message||"Falha inesperada.",error?.details||"",error?.hint?"Orientação: "+error.hint:""].filter(Boolean).join(" · ");
+   const detail=[error?.code?"Código "+error.code:"",error?.message||"Falha inesperada.",error?.details||"",error?.hint?"Orientação: "+error.hint:"",error?.status?"HTTP "+error.status:""].filter(Boolean).join(" · ");
    $("#formError",view).textContent="Erro ao salvar: "+detail;
   }finally{
    if(saveButton){saveButton.disabled=false;saveButton.textContent="Salvar registro"}
