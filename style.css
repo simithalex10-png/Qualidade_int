@@ -32,10 +32,7 @@ body {
   padding: 24px;
 }
 
-#boot {
-  background: #fff;
-}
-
+#boot { background: #fff; }
 .loading-box { text-align: center; }
 
 .spinner {
@@ -54,7 +51,6 @@ body {
 
 #auth {
   background: linear-gradient(135deg, #fff7f4, #f4f5f8);
-  gap: 70px;
 }
 
 .auth-layout {
@@ -151,7 +147,7 @@ label {
   font-weight: 600;
 }
 
-label small, .form-note {
+label small {
   display: block;
   color: var(--g3);
   font-weight: 400;
@@ -184,13 +180,9 @@ input:focus, select:focus {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: .2s;
 }
 
-.primary-btn:hover {
-  background: #d63f21;
-  transform: translateY(-1px);
-}
+.primary-btn:hover { background: #d63f21; }
 
 .secondary-btn {
   width: 100%;
@@ -221,9 +213,7 @@ input:focus, select:focus {
 .msg.err { color: var(--red); }
 .msg.ok { color: var(--green); }
 
-#gate {
-  background: var(--g1);
-}
+#gate { background: var(--g1); }
 
 #gate .gate-card {
   width: 100%;
@@ -283,7 +273,6 @@ input:focus, select:focus {
   padding: 11px 12px;
   border-radius: 9px;
   margin-bottom: 4px;
-  transition: .2s;
 }
 
 #nav a:hover {
@@ -339,10 +328,7 @@ input:focus, select:focus {
   cursor: pointer;
 }
 
-.main-content {
-  flex: 1;
-  min-width: 0;
-}
+.main-content { flex: 1; min-width: 0; }
 
 .topbar {
   display: flex;
@@ -373,9 +359,7 @@ input:focus, select:focus {
   font-weight: 700;
 }
 
-.view-content {
-  padding: 26px;
-}
+.view-content { padding: 26px; }
 
 .dashboard-header {
   display: flex;
@@ -419,9 +403,7 @@ input:focus, select:focus {
   box-shadow: var(--sh);
 }
 
-.kpi small {
-  color: var(--g3);
-}
+.kpi small { color: var(--g3); }
 
 .kpi b {
   display: block;
@@ -435,13 +417,9 @@ input:focus, select:focus {
   font-size: 12px;
 }
 
-.dashboard-info {
-  margin-bottom: 17px;
-}
+.dashboard-info { margin-bottom: 17px; }
 
-.dashboard-info h3 {
-  margin: 0 0 8px;
-}
+.dashboard-info h3 { margin: 0 0 8px; }
 
 .dashboard-info p {
   color: var(--g3);
@@ -516,6 +494,7 @@ input:focus, select:focus {
   }
 
   .auth-heading { margin-top: 15px; }
+
   .sidebar {
     position: fixed;
     z-index: 10;
@@ -531,5 +510,8 @@ input:focus, select:focus {
 @media (max-width: 480px) {
   .screen { padding: 14px; }
   .auth-panel { padding: 22px; }
-  .dashboard-header { align-items: flex-start; flex-direction: column; }
+  .dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
