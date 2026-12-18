@@ -426,3 +426,21 @@ body{background:#fff8f5}
  .companion-message{display:none}
 }
 @media(prefers-reduced-motion:reduce){.shopito-image{animation:none}}
+
+
+/* Shopito: manter a foto inteira e sem cortes nos avatares */
+.companion-avatar img,
+.footer-shopito,
+.dashboard-mascot img {
+  object-fit: contain !important;
+  object-position: center !important;
+  mix-blend-mode: normal !important;
+  padding: 4px;
+}
+.companion-avatar img {
+  background: #fff7f1;
+}
+.shopito-image {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
