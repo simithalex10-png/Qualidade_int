@@ -1,7 +1,7 @@
 const $ = (s, root=document) => root.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = v => v ? new Date(v).toLocaleDateString("pt-BR") : "—";
-const statusOptions = ["Pendente","Em andamento","Concluído","Cancelado"];
+const statusOptions = ["pendente","em andamento","concluído","cancelado"];
 const sectors = ["Recebimento","Armazenagem","Picking","Packing","Expedição","Qualidade","Inventário","Cubscan","Treinamento","Onboarding","Atendimento aos colaboradores"];
 const fields = {
   occurrences: [
@@ -15,7 +15,7 @@ const fields = {
   ],
   quality_audits: [
     ["title","Auditoria","text"],["sector","Setor","select",sectors],["auditor","Auditor responsável","text"],
-    ["findings","Constatações","textarea"],["score","Pontuação (%)","number"],["status","Status","select",["Planejada","Em andamento","Concluída"]]
+    ["findings","Constatações","textarea"],["score","Pontuação (%)","number"],["status","Status","select",["planejada","em andamento","concluída"]]
   ],
   continuous_improvements: [
     ["title","Oportunidade de melhoria","text"],["sector","Setor","select",sectors],
@@ -46,7 +46,7 @@ function tableHTML(table, rows, filter="") {
  if(!filtered.length) return '<div class="empty-state"><div class="empty-icon">⌕</div><b>Nenhum registro encontrado</b><p>Cadastre o primeiro item ou ajuste sua busca.</p></div>';
  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Registro</th>${defs.slice(0,4).map(f=>`<th>${f[1]}</th>`).join("")}<th>Status</th><th>Ações</th></tr></thead><tbody>${filtered.map(row=>{
  const first=row.title||row.type||row.description||row.id;
- return `<tr><td><b>${esc(String(first).slice(0,55))}</b><small>${fmt(row.created_at)}</small></td>${defs.slice(0,4).map(f=>`<td>${esc(row[f[0]]||"—")}</td>`).join("")}<td><span class="status-pill">${esc(row.status||"—")}</span></td><td><button class="table-action" data-edit="${esc(row.id)}">Editar</button><button class="table-action danger" data-delete="${esc(row.id)}">Excluir</button></td></tr>`;
+ return `<tr><td><b>${esc(String(first).slice(0,55))}</b><small>${fmt(row.created_at)}</small></td>${defs.slice(0,4).map(f=>`<td>${esc(row[f[0]]||"—")}</td>`).join("")}<td><span class="status-pill">${esc(row.status ? row.status.charAt(0).toUpperCase()+row.status.slice(1) : "—")}</span></td><td><button class="table-action" data-edit="${esc(row.id)}">Editar</button><button class="table-action danger" data-delete="${esc(row.id)}">Excluir</button></td></tr>`;
  }).join("")}</tbody></table></div>`;
 }
 async function crudModule(view,ctx,table,subtitle) {
@@ -54,9 +54,9 @@ async function crudModule(view,ctx,table,subtitle) {
  view.innerHTML=shell(title,subtitle,`<button class="btn primary-btn" id="newRecord">＋ Novo registro</button>`)+
  `<div class="module-stats" id="moduleStats"></div><section class="panel"><div class="panel-toolbar"><div><b>Registros</b><small id="recordCount">Carregando...</small></div><input id="searchRows" class="search-input" placeholder="Buscar registros..."></div><div id="records"></div></section><div id="recordModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">REGISTRO QI</div><h3 id="modalTitle">Novo registro</h3><form id="recordForm" class="record-form">${defs.map(f=>fieldHTML(f)).join("")}<div class="form-actions"><button type="button" class="btn ghost" id="cancelRecord">Cancelar</button><button class="btn primary-btn" type="submit">Salvar registro</button></div><p id="formError" class="msg" role="alert"></p></form></div></div>`;
  const modal=$("#recordModal",view), form=$("#recordForm",view), records=$("#records",view);
- function open(row=null){editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(input) input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"Planejada":"Pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
+ function open(row=null){editing=row;$("#modalTitle",view).textContent=row?"Editar registro":"Novo registro";defs.forEach(([key],i)=>{const input=form.elements[key];if(input) input.value=row?.[key]??(key==="status"?(table==="quality_audits"?"planejada":"pendente"):"")});$("#formError",view).textContent="";modal.classList.remove("hidden")}
  function close(){modal.classList.add("hidden")}
- async function refresh(){rows=await loadRows(ctx,table);$("#recordCount",view).textContent=rows.length+" registro(s)";$("#moduleStats",view).innerHTML=`<div class="mini-stat"><small>Total</small><b>${rows.length}</b></div><div class="mini-stat"><small>Pendentes / planejadas</small><b>${rows.filter(r=>["Pendente","Planejada","pendente","planejada"].includes(r.status)).length}</b></div><div class="mini-stat"><small>Concluídos</small><b>${rows.filter(r=>["Concluído","Concluida","concluída","concluido"].includes(r.status)).length}</b></div>`;render()}
+ async function refresh(){rows=await loadRows(ctx,table);$("#recordCount",view).textContent=rows.length+" registro(s)";$("#moduleStats",view).innerHTML=`<div class="mini-stat"><small>Total</small><b>${rows.length}</b></div><div class="mini-stat"><small>Pendentes / planejadas</small><b>${rows.filter(r=>["pendente","planejada"].includes(r.status)).length}</b></div><div class="mini-stat"><small>Concluídos</small><b>${rows.filter(r=>["concluído","concluida","concluída","concluido"].includes(r.status)).length}</b></div>`;render()}
  function render(){records.innerHTML=tableHTML(table,rows,$("#searchRows",view).value);records.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>open(rows.find(r=>String(r.id)===b.dataset.edit))));records.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>remove(b.dataset.delete)))}
  async function remove(id){if(!confirm("Excluir este registro? Esta ação não pode ser desfeita."))return;const {error}=await ctx.sb.from(table).delete().eq("id",id);if(error){notify(ctx,"Não foi possível excluir: "+error.message);return}notify(ctx,"Registro excluído.");await refresh()}
  $("#newRecord",view).addEventListener("click",()=>open());$("#closeModal",view).addEventListener("click",close);$("#cancelRecord",view).addEventListener("click",close);$("#searchRows",view).addEventListener("input",render);
