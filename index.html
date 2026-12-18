@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ee4d2d">
+  <meta name="description" content="QI - Quality Intelligence. Gestão da qualidade operacional.">
   <title>QI | Quality Intelligence</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -12,10 +13,8 @@
 
   <div id="boot" class="screen">
     <div class="loading-box">
-      <div class="brand-symbol">QI</div>
-      <h2>Quality Intelligence</h2>
-      <p>Carregando sistema...</p>
       <div class="spinner"></div>
+      <p>Carregando Quality Intelligence...</p>
     </div>
   </div>
 
@@ -26,15 +25,14 @@
         <div class="brand-symbol">QI</div>
         <h1>Quality Intelligence</h1>
         <p>Gestão da qualidade operacional</p>
-        <div class="brand-footer">QUALIDADE · OPERAÇÃO · MELHORIA CONTÍNUA</div>
+        <div class="auth-heading">
+          QUALIDADE · OPERAÇÃO · MELHORIA CONTÍNUA
+        </div>
       </div>
 
       <div class="auth-panel">
-        <div class="auth-heading">
-          <span class="eyebrow">SISTEMA DE GESTÃO</span>
-          <h2>Acesse sua conta</h2>
-          <p>Entre para acompanhar a qualidade operacional.</p>
-        </div>
+        <h2>Acesse sua conta</h2>
+        <p>Entre para acompanhar a qualidade operacional.</p>
 
         <div class="auth-tabs">
           <button id="tabLogin" class="on" type="button">Entrar</button>
@@ -42,112 +40,123 @@
         </div>
 
         <form id="loginForm">
-          <label for="lEmail">E-mail</label>
-          <input type="email" id="lEmail" required autocomplete="username">
+          <label>
+            E-mail
+            <input type="email" id="lEmail" required autocomplete="username">
+          </label>
 
-          <label for="lPass">Senha</label>
-          <input type="password" id="lPass" required autocomplete="current-password">
+          <label>
+            Senha
+            <input type="password" id="lPass" required autocomplete="current-password">
+          </label>
 
           <button class="primary-btn" type="submit">Entrar</button>
-          <button id="forgotPassword" class="secondary-btn" type="button">
+
+          <button id="forgotPassword" class="text-button" type="button">
             Esqueci minha senha
           </button>
         </form>
 
         <form id="signupForm" class="hidden">
-          <label for="sName">Nome completo</label>
-          <input id="sName" required minlength="3">
+          <label>
+            Nome completo
+            <input id="sName" required minlength="3">
+          </label>
 
-          <label for="sCorp">Identificador (S ou WM)</label>
-          <input id="sCorp" required placeholder="Ex.: S123456">
-          <p class="form-note">Identifica você no sistema. Não é sua senha.</p>
+          <label>
+            Identificador (S ou WM)
+            <input id="sCorp" required placeholder="Ex.: S123456">
+            <small>Identifica você no sistema. Não é sua senha.</small>
+          </label>
 
-          <label for="sEmail">E-mail</label>
-          <input type="email" id="sEmail" required>
+          <label>
+            E-mail
+            <input type="email" id="sEmail" required autocomplete="email">
+          </label>
 
-          <label for="sPass">Senha (mínimo 8 caracteres)</label>
-          <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
+          <label>
+            Senha (mínimo 8 caracteres)
+            <input type="password" id="sPass" required minlength="8" autocomplete="new-password">
+          </label>
 
-          <label for="sSector">Setor</label>
-          <input id="sSector" list="sectors" required>
-          <datalist id="sectors"></datalist>
+          <label>
+            Setor
+            <input id="sSector" list="sectors" required>
+            <datalist id="sectors"></datalist>
+          </label>
 
-          <label for="sRole">Função solicitada</label>
-          <select id="sRole" required>
-            <option value="ps">PS (Problem Solver)</option>
-            <option value="tl">TL (Team Leader)</option>
-            <option value="rep">REP</option>
-            <option value="gestor">Gestor</option>
-            <option value="qualidade">Qualidade</option>
-            <option value="administrador">Administrador</option>
-          </select>
+          <label>
+            Função solicitada
+            <select id="sRole" required>
+              <option value="ps">PS (Problem Solver)</option>
+              <option value="tl">TL (Team Leader)</option>
+              <option value="rep">REP</option>
+              <option value="gestor">Gestor</option>
+              <option value="qualidade">Qualidade</option>
+              <option value="administrador">Administrador</option>
+            </select>
+            <small>A função será liberada após aprovação.</small>
+          </label>
 
-          <p class="form-note">A função será liberada após aprovação.</p>
-          <button class="primary-btn" type="submit">Enviar solicitação</button>
+          <button class="primary-btn" type="submit">
+            Enviar solicitação
+          </button>
         </form>
 
         <p id="authMsg" class="msg" role="alert"></p>
-
-        <div class="auth-security">
-          Acesso restrito a usuários autorizados.
-        </div>
       </div>
     </div>
   </section>
 
   <section id="gate" class="screen hidden">
     <div class="card gate-card">
-      <div class="brand-symbol">QI</div>
       <h2 id="gateTitle"></h2>
       <p id="gateText"></p>
       <button class="secondary-btn" id="gateOut" type="button">Sair</button>
     </div>
   </section>
 
-  <div id="app" class="hidden">
-    <div class="app-layout">
+  <div id="app" class="app-layout hidden">
 
-      <aside id="side" class="sidebar">
-        <div class="sidebar-brand">
-          <div class="brand-symbol small">QI</div>
-          <div>
-            <strong>Quality Intelligence</strong>
-            <span>GESTÃO DA QUALIDADE</span>
+    <aside id="side" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-symbol">QI</div>
+        <b>Quality Intelligence</b>
+      </div>
+
+      <nav id="nav"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-info">
+          <div class="user-avatar">QI</div>
+          <div class="user-details">
+            <div id="meName"></div>
+            <small id="meRole"></small>
           </div>
         </div>
 
-        <div class="sidebar-label">MENU PRINCIPAL</div>
-        <nav id="nav"></nav>
+        <button class="logout-btn" id="logout" type="button">
+          Sair da conta
+        </button>
+      </div>
+    </aside>
 
-        <div class="sidebar-bottom">
-          <div class="user-info">
-            <div class="user-avatar">QI</div>
-            <div class="user-details">
-              <strong id="meName"></strong>
-              <span id="meRole"></span>
-            </div>
-          </div>
-          <button class="logout-btn" id="logout" type="button">Sair</button>
-        </div>
-      </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir menu">
+          ☰
+        </button>
 
-      <main class="main-content">
-        <header class="topbar">
-          <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
-          <h1 id="pageTitle"></h1>
-          <div class="topbar-status">
-            <span class="status-dot"></span>
-            Sistema
-          </div>
-        </header>
+        <h1 id="pageTitle">Dashboard</h1>
 
-        <div id="view" class="view-content"></div>
-      </main>
+        <span class="topbar-status">● Sistema de qualidade</span>
+      </header>
 
-    </div>
+      <div id="view" class="view view-content"></div>
+    </main>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="./config.js"></script>
