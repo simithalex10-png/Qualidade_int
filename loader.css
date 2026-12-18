@@ -1,0 +1,31 @@
+/* QI · Shopito reading / page-turning startup loader */
+#boot.qi-boot-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#fff 0%,#fff8f4 48%,#ffede5 100%);color:#25252b}
+#boot.qi-boot-screen.hidden{display:none!important}
+.qi-loader-scene{position:relative;width:min(100%,650px);padding:34px 28px 30px;border:1px solid #fff;border-radius:30px;background:#ffffffc9;box-shadow:0 28px 90px #9d4b2c1c,inset 0 1px #fff;text-align:center;backdrop-filter:blur(18px)}
+.qi-loader-brand{display:flex;align-items:center;justify-content:center;gap:10px;color:#28272b}
+.qi-loader-brand img{width:42px;height:42px;object-fit:contain}
+.qi-loader-brand span{text-align:left}
+.qi-loader-brand b,.qi-loader-brand small{display:block}
+.qi-loader-brand b{font-size:17px;line-height:1;color:#ee4d2d;letter-spacing:.08em}
+.qi-loader-brand small{margin-top:4px;font-size:8px;font-weight:800;letter-spacing:.17em;color:#777}
+.qi-loader-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:260px;margin:10px auto 0;max-width:460px}
+.qi-loader-dog{position:relative;z-index:2;width:220px;height:220px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 15px 12px #4b30221f);animation:qi-dog-reading 2.8s ease-in-out infinite}
+.qi-loader-book{position:absolute;z-index:1;left:50%;bottom:12px;width:190px;height:88px;transform:translateX(-50%) perspective(500px) rotateX(8deg);border-radius:5px 8px 9px 5px;background:linear-gradient(90deg,#f4d8c3 0 49%,#fff 49.5% 100%);box-shadow:0 13px 22px #633b2b24}
+.qi-loader-book:before,.qi-loader-book:after{content:"";position:absolute;bottom:0;width:50%;height:100%;border:1px solid #e8d6c8;background:repeating-linear-gradient(180deg,#fff 0 10px,#f4ece6 11px 12px);transform-origin:left center}
+.qi-loader-book:before{left:0;border-radius:5px 0 0 7px;animation:qi-page-left 1.35s ease-in-out infinite}
+.qi-loader-book:after{right:0;border-radius:0 7px 7px 0;transform-origin:right center;animation:qi-page-right 1.35s ease-in-out infinite}
+.book-spine{position:absolute;z-index:3;left:50%;top:0;width:5px;height:100%;transform:translateX(-50%);background:#ee4d2d;border-radius:4px;box-shadow:0 0 0 1px #d94827}
+.qi-loader-paw{position:absolute;z-index:3;font-size:25px;opacity:0;filter:grayscale(.15);animation:qi-paw-print 2.8s ease-in-out infinite}
+.paw-one{left:18%;top:28%}.paw-two{left:29%;top:12%;animation-delay:.45s}
+.qi-loader-copy h2{margin:4px 0 8px;font-size:clamp(17px,3vw,21px);font-weight:850;letter-spacing:-.035em;color:#29262a}
+.qi-loader-copy p{margin:0 auto 19px;max-width:440px;font-size:13px;line-height:1.55;color:#777078}
+.qi-loader-progress{height:6px;max-width:300px;margin:0 auto 11px;overflow:hidden;border-radius:99px;background:#f4ddd5}
+.qi-loader-progress i{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff9a61,#ee4d2d);box-shadow:0 0 12px #ee4d2d55;animation:qi-progress-sweep 1.65s ease-in-out infinite}
+.qi-loader-copy small{font-size:9px;font-weight:850;letter-spacing:.2em;color:#b36a51}
+@keyframes qi-dog-reading{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes qi-page-left{0%,100%{transform:rotateY(0deg);filter:brightness(1)}50%{transform:rotateY(-155deg);filter:brightness(.88)}}
+@keyframes qi-page-right{0%,100%{transform:rotateY(0deg);filter:brightness(1)}50%{transform:rotateY(155deg);filter:brightness(.9)}}
+@keyframes qi-paw-print{0%,15%{opacity:0;transform:translateY(8px) scale(.7)}35%,65%{opacity:.6;transform:translateY(0) scale(1)}85%,100%{opacity:0;transform:translateY(-5px) scale(.9)}}
+@keyframes qi-progress-sweep{0%{transform:translateX(-115%)}100%{transform:translateX(360%)}}
+@media(max-width:520px){#boot.qi-boot-screen{padding:14px}.qi-loader-scene{padding:26px 17px 24px;border-radius:23px}.qi-loader-stage{min-height:220px}.qi-loader-dog{width:190px;height:190px}.qi-loader-book{width:164px;height:76px;bottom:9px}.qi-loader-copy h2{font-size:17px}.qi-loader-copy p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.qi-loader-dog,.qi-loader-book:before,.qi-loader-book:after,.qi-loader-paw,.qi-loader-progress i{animation:none!important}.qi-loader-progress i{width:100%}}
